@@ -2,10 +2,14 @@ package ru.online06.shop.di
 
 import dagger.Binds
 import dagger.Module
+import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import ru.online06.shop.AppConfig
 import ru.online06.shop.data.assets.LocalCategoryRepository
 import ru.online06.shop.data.assets.LocalProductRepository
+import ru.online06.shop.data.remote.RemoteCategoryRepository
+import ru.online06.shop.data.remote.RemoteProductRepository
 import ru.online06.shop.data.repository.LocalCartRepository
 import ru.online06.shop.data.repository.LocalCustomerRepository
 import ru.online06.shop.data.repository.LocalFavoriteRepository
@@ -20,6 +24,7 @@ import ru.online06.shop.domain.repository.OrderRepository
 import ru.online06.shop.domain.repository.ProductRepository
 import ru.online06.shop.domain.repository.SearchRepository
 import ru.online06.shop.domain.repository.SettingsRepository
+import javax.inject.Provider
 import javax.inject.Singleton
 
 /**
@@ -42,13 +47,27 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 abstract class DataModule {
 
-    @Binds
-    @Singleton
-    abstract fun bindProductRepository(impl: LocalProductRepository): ProductRepository
+    /**
+     * Каталог: локальный (assets) или с сервера — выбирается одной настройкой
+     * AppConfig.USE_REMOTE_DATA. Provider нужен, чтобы создавалась только выбранная реализация:
+     * при false сеть не поднимается вообще.
+     */
+    companion object {
 
-    @Binds
-    @Singleton
-    abstract fun bindCategoryRepository(impl: LocalCategoryRepository): CategoryRepository
+        @Provides
+        @Singleton
+        fun provideProductRepository(
+            local: Provider<LocalProductRepository>,
+            remote: Provider<RemoteProductRepository>
+        ): ProductRepository = if (AppConfig.USE_REMOTE_DATA) remote.get() else local.get()
+
+        @Provides
+        @Singleton
+        fun provideCategoryRepository(
+            local: Provider<LocalCategoryRepository>,
+            remote: Provider<RemoteCategoryRepository>
+        ): CategoryRepository = if (AppConfig.USE_REMOTE_DATA) remote.get() else local.get()
+    }
 
     @Binds
     @Singleton

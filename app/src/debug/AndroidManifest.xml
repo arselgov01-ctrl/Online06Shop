@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Только для debug-сборки: разрешает обычный HTTP к серверу на вашем компьютере
+  (10.0.2.2 — адрес компьютера внутри эмулятора). В релизную сборку это не попадает.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application android:networkSecurityConfig="@xml/network_security_config" />
+</manifest>
