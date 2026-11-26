@@ -1,0 +1,244 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Все тексты интерфейса — здесь, на русском.
+  Экранные словари добавляются по мере реализации шагов 4–8.
+-->
+<resources>
+    <!-- Приложение -->
+    <string name="app_name">Онлайн 06</string>
+    <string name="app_tagline">Ходовые товары Ингушетии по честным ценам</string>
+
+    <!-- Базовые -->
+    <string name="common_ok">ОК</string>
+    <string name="common_cancel">Отмена</string>
+    <string name="common_retry">Повторить</string>
+    <string name="common_loading">Загрузка…</string>
+    <string name="common_error_unknown">Что-то пошло не так. Попробуйте ещё раз.</string>
+    <string name="common_close">Закрыть</string>
+    <string name="common_back">Назад</string>
+
+    <!-- Нижняя панель -->
+    <string name="nav_home">Главная</string>
+    <string name="nav_catalog">Каталог</string>
+    <string name="nav_search">Поиск</string>
+    <string name="nav_cart">Корзина</string>
+    <string name="nav_profile">Профиль</string>
+
+    <!-- Поиск -->
+    <string name="search_hint">Искать в Онлайн 06</string>
+    <string name="search_clear">Очистить запрос</string>
+    <string name="search_history_title">Вы искали</string>
+    <string name="search_suggestions_title">Популярные запросы</string>
+    <string name="search_no_results">Ничего не найдено</string>
+    <string name="search_no_results_hint">Попробуйте другое слово или посмотрите каталог</string>
+    <string name="search_start_hint">Введите слово — найдём товар по названию и описанию</string>
+    <string name="search_history_clear">Очистить историю</string>
+
+    <!-- Разделы -->
+    <string name="section_show_all">Все</string>
+    <string name="section_popular_title">Популярные товары</string>
+    <string name="section_popular_queries">Популярные запросы</string>
+
+    <!-- Главная -->
+    <string name="home_region_badge">Регион 06</string>
+    <string name="home_empty_title">Каталог пока пуст</string>
+    <string name="home_empty_subtitle">Склад заполняется. Загляните чуть позже или напишите менеджеру.</string>
+    <string name="home_empty_action">Перейти в каталог</string>
+
+    <!-- Каталог и категория -->
+    <string name="catalog_empty_title">Категории не найдены</string>
+    <string name="catalog_empty_subtitle">Проверьте данные каталога и повторите загрузку.</string>
+    <string name="sort_popular">Популярные</string>
+    <string name="sort_price_asc">Сначала дешёвые</string>
+    <string name="sort_price_desc">Сначала дорогие</string>
+    <string name="category_empty_title">В категории пока нет товаров</string>
+    <string name="category_empty_subtitle">Мы пополняем склад каждую неделю.</string>
+    <string name="category_filter_title">Цена</string>
+    <string name="category_filter_reset">Сбросить</string>
+    <string name="category_filter_values">от %1$s до %2$s</string>
+    <string name="category_filter_no_results">Под фильтр ничего не подошло</string>
+    <string name="category_filter_no_results_hint">Расширьте диапазон цены или сбросьте фильтр.</string>
+    <string name="search_history_remove">Удалить запрос из истории</string>
+
+    <!-- Количество товаров: единственное и множественное (русские формы) -->
+    <plurals name="product_count">
+        <item quantity="one">%d товар</item>
+        <item quantity="few">%d товара</item>
+        <item quantity="many">%d товаров</item>
+        <item quantity="other">%d товара</item>
+    </plurals>
+
+    <!-- Товар -->
+    <string name="add_to_cart">В корзину</string>
+    <string name="added_to_cart">Товар добавлен в корзину</string>
+    <string name="favorites">Избранное</string>
+    <string name="in_stock">В наличии: %d шт.</string>
+    <string name="low_stock">Осталось мало: %d шт.</string>
+    <string name="out_of_stock">Нет в наличии</string>
+    <string name="write_to_manager">Написать менеджеру</string>
+    <string name="share">Поделиться</string>
+    <string name="discount_percent">Скидка %d%%</string>
+    <string name="specifications">Характеристики</string>
+    <string name="description_title">Описание</string>
+    <string name="quantity">Количество</string>
+    <string name="gallery_image">Фото товара</string>
+    <string name="product_total">Итого</string>
+    <string name="product_not_found">Товар не найден. Возможно, он снят с продажи.</string>
+    <string name="product_share_text">%1$s — %2$s\nМагазин: Онлайн 06\nАртикул: %3$s</string>
+
+    <!-- Избранное -->
+    <string name="favorites_empty_title">В избранном пусто</string>
+    <string name="favorites_empty_subtitle">Нажимайте на сердечко в карточке товара — он появится здесь.</string>
+    <string name="favorites_empty_action">Перейти в каталог</string>
+    <string name="favorites_added">Добавлено в избранное</string>
+
+    <!-- Корзина -->
+    <string name="cart_empty_title">В корзине пусто</string>
+    <string name="cart_empty_subtitle">Выберите товары в каталоге — привезём по Ингушетии или оставим на складе.</string>
+    <string name="cart_empty_action">Перейти в каталог</string>
+    <string name="cart_clear">Очистить</string>
+    <string name="cart_remove">Удалить из корзины</string>
+    <string name="cart_item_total">Всего: %s</string>
+    <string name="cart_checkout">Оформить заказ</string>
+    <string name="cart_until_free_delivery">До бесплатной доставки: %s</string>
+    <string name="cart_stock_warning">Часть товаров уже не в наличии — уменьшите количество.</string>
+
+    <!-- Оформление заказа -->
+    <string name="checkout_title">Оформление заказа</string>
+    <string name="checkout_customer_title">Данные клиента</string>
+    <string name="checkout_name_label">Имя и фамилия</string>
+    <string name="checkout_name_error">Введите имя — минимум 2 символа</string>
+    <string name="checkout_phone_label">Телефон</string>
+    <string name="checkout_phone_placeholder">+7 (___) ___-__-__</string>
+    <string name="checkout_phone_error">Введите телефон полностью: 11 цифр</string>
+    <string name="checkout_address_label">Адрес доставки</string>
+    <string name="checkout_address_placeholder">Город, улица, дом, квартира</string>
+    <string name="checkout_address_error">Укажите адрес — от 5 символов</string>
+    <string name="checkout_comment_label">Комментарий к заказу</string>
+    <string name="checkout_delivery_title">Способ получения</string>
+    <string name="checkout_delivery_courier">Курьер</string>
+    <string name="checkout_delivery_pickup">Самовывоз</string>
+    <string name="checkout_delivery_courier_hint">Доставим по Ингушетии. Стоимость: %s</string>
+    <string name="checkout_pickup_address">Адрес склада: %s</string>
+    <string name="checkout_pickup_hours">Часы работы: %s</string>
+    <string name="checkout_payment_title">Оплата</string>
+    <string name="checkout_payment_cash">Наличными при получении</string>
+    <string name="checkout_payment_cash_hint">Оплата курьеру или на складе при получении</string>
+    <string name="checkout_items_label">Товары (%d)</string>
+    <string name="checkout_min_order_error">Минимальная сумма заказа — %s</string>
+    <string name="checkout_confirm">Подтвердить заказ</string>
+    <string name="checkout_submitting">Оформляем…</string>
+    <string name="checkout_error">Не удалось оформить заказ. Попробуйте ещё раз.</string>
+    <string name="checkout_validation_failed">Проверьте выделенные поля</string>
+    <string name="checkout_cart_empty">Корзина пуста — сначала выберите товары</string>
+
+    <!-- Заказ -->
+    <string name="order_success_title">Заказ оформлен</string>
+    <string name="order_success_subtitle">Менеджер свяжется с вами для подтверждения</string>
+    <string name="order_number_label">Заказ № %s</string>
+    <string name="order_status_label">Статус: %s</string>
+    <string name="order_items_title">Состав заказа</string>
+    <string name="order_item_quantity">%d шт. × %s</string>
+    <string name="order_send_to_manager">Отправить заказ менеджеру</string>
+    <string name="order_continue">Продолжить покупки</string>
+    <string name="order_not_found">Заказ не найден</string>
+    <string name="order_not_found_hint">Возможно, оформление не завершилось. Попробуйте снова.</string>
+    <string name="order_status_new">Новый</string>
+    <string name="order_status_confirmed">Подтверждён</string>
+    <string name="order_status_assembling">Собирается</string>
+    <string name="order_status_ready">Готов к выдаче</string>
+    <string name="order_status_delivered">Выполнен</string>
+    <string name="order_status_cancelled">Отменён</string>
+
+    <!-- Разбивка суммы -->
+    <string name="summary_free">Бесплатно</string>
+    <string name="summary_delivery_label">Доставка</string>
+
+    <!-- Связь с менеджером -->
+    <string name="contact_title">Связь с менеджером</string>
+    <string name="contact_preview_title">Текст сообщения</string>
+    <string name="contact_preview_hint">Можно изменить текст перед отправкой в самом мессенджере.</string>
+    <string name="contact_messenger_title">Выберите мессенджер</string>
+    <string name="contact_messenger_whatsapp">WhatsApp</string>
+    <string name="contact_messenger_whatsapp_hint">Текст подставится автоматически</string>
+    <string name="contact_messenger_telegram">Telegram</string>
+    <string name="contact_messenger_telegram_hint">Текст скопируется, вставьте его в чат</string>
+    <string name="contact_messenger_max">Max</string>
+    <string name="contact_messenger_max_hint">Текст скопируется, вставьте его в чат</string>
+    <string name="contact_messenger_remembered">Выбор запомнится: в следующий раз мессенджер подставится сам.</string>
+    <string name="contact_send">Отправить менеджеру</string>
+    <string name="contact_copy">Скопировать текст</string>
+    <string name="contact_whatsapp_opened">WhatsApp открыт — заказ готов к отправке</string>
+    <string name="contact_copied_hint">Текст заказа скопирован, вставьте его в чат</string>
+    <string name="contact_browser_opened">Приложение не установлено — открыли ссылку в браузере</string>
+    <string name="contact_failed">Не удалось открыть мессенджер. Скопируйте текст и напишите нам.</string>
+
+    <!-- Тексты менеджеру -->
+    <string name="message_greeting">Здравствуйте! Это заказ из приложения «Онлайн 06».</string>
+    <string name="message_product_line">Интересует товар: %1$s (артикул %2$s), цена %3$s</string>
+    <string name="message_product_out_of_stock">Товара сейчас нет в наличии — подскажите, когда появится.</string>
+    <string name="message_ask_available">Подскажите, пожалуйста, есть ли в наличии и как быстро можно получить.</string>
+    <string name="message_general">Подскажите, пожалуйста, по ассортименту и условиям доставки.</string>
+    <string name="message_order_header">Заказ № %1$s от %2$s</string>
+    <string name="message_order_item">%1$d. %2$s — %3$d шт. × %4$s = %5$s</string>
+    <string name="message_order_totals">Товары: %1$s\nДоставка: %2$s\nИТОГО: %3$s</string>
+    <string name="message_order_customer">Имя: %1$s\nТелефон: %2$s</string>
+    <string name="message_order_delivery">Получение: %1$s, %2$s</string>
+    <string name="message_order_payment">Оплата: %1$s</string>
+    <string name="message_order_comment">Комментарий: %1$s</string>
+    <string name="message_pickup_short">самовывоз со склада</string>
+
+    <!-- Профиль -->
+    <string name="profile_customer_title">Мои данные</string>
+    <string name="profile_customer_empty">Заполните имя, телефон и адрес — при следующем заказе поля подставятся сами.</string>
+    <string name="profile_fill_data">Заполнить данные</string>
+    <string name="profile_edit_data">Редактировать</string>
+    <string name="profile_edit_title">Мои данные</string>
+    <string name="profile_save">Сохранить</string>
+    <string name="profile_data_saved">Данные сохранены на этом телефоне</string>
+    <string name="profile_data_cleared">Персональные данные стёрты</string>
+    <string name="profile_favorites_hint">Товары, которые вы отметили сердечком</string>
+    <string name="profile_messenger_title">Мессенджер по умолчанию</string>
+    <string name="profile_messenger_hint">Как удобнее связываться с менеджером</string>
+    <string name="profile_theme_title">Тема оформления</string>
+    <string name="theme_system">Как в системе</string>
+    <string name="theme_light">Светлая</string>
+    <string name="theme_dark">Тёмная</string>
+    <string name="profile_orders_title">История заказов</string>
+    <string name="profile_orders_empty">Заказов пока нет. Оформите первый — он появится здесь.</string>
+    <string name="profile_order_expand">Показать состав заказа</string>
+    <string name="profile_order_delivery_label">Доставка</string>
+    <string name="profile_repeat_order">Повторить заказ</string>
+    <string name="profile_repeat_added">Товары из заказа вернулись в корзину</string>
+    <string name="profile_repeat_partial">Часть товаров уже не в наличии — добавили только доступные</string>
+    <string name="profile_repeat_unavailable">Товары из этого заказа сейчас недоступны</string>
+    <string name="profile_contacts_title">Контакты магазина</string>
+    <string name="profile_warehouse">Склад: %s</string>
+    <string name="profile_hours">Часы работы: %s</string>
+    <string name="profile_delivery_cities">Доставляем в: %s</string>
+    <string name="profile_about_hint">Версия приложения, склад, условия доставки</string>
+    <string name="profile_clear_data">Стереть мои данные</string>
+    <string name="profile_clear_data_hint">Удалит имя, телефон и адрес с этого телефона. Заказы и избранное останутся.</string>
+
+    <!-- О приложении -->
+    <string name="about_warehouse_title">Склад и самовывоз</string>
+    <string name="about_privacy_title">Данные и приватность</string>
+    <string name="about_privacy_line_1">Имя, телефон и адрес хранятся только на этом телефоне.</string>
+    <string name="about_privacy_line_2">Данные уходят менеджеру только когда вы сами отправляете заказ.</string>
+    <string name="about_privacy_line_3">Приложение работает без интернета: каталог встроен внутрь.</string>
+    <string name="about_version">Версия приложения: %s</string>
+
+    <!-- Избранное: количество -->
+    <plurals name="favorites_count">
+        <item quantity="one">%d товар в избранном</item>
+        <item quantity="few">%d товара в избранном</item>
+        <item quantity="many">%d товаров в избранном</item>
+        <item quantity="other">%d товара в избранном</item>
+    </plurals>
+
+    <!-- Профиль -->
+    <string name="about_title">О приложении</string>
+
+    <!-- Заглушки экранов (будут заменены в шагах 4–8) -->
+    <string name="stub_in_progress">Экран готовится к подключению: каркас навигации и компоненты уже работают.</string>
+</resources>

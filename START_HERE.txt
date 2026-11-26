@@ -1,0 +1,95 @@
+ОНЛАЙН 06 — мобильный магазин (Android, Kotlin + Jetpack Compose)
+=================================================================
+
+ЭТОТ ФАЙЛ — краткая инструкция. Подробности в README.md.
+
+ЧТО ЭТО
+--------
+Готовый Android-проект интернет-магазина:
+каталог из 30 товаров в 6 категориях, поиск, корзина, оформление заказа,
+избранное, история заказов, отправка заказа менеджеру через WhatsApp / Telegram / Max.
+
+Приложение полностью работает БЕЗ ИНТЕРНЕТА и БЕЗ СЕРВЕРА.
+Никаких Firebase, google-services.json и сервисов Google в проекте нет.
+Персональные данные клиента хранятся только на телефоне.
+
+КАК ЗАПУСТИТЬ (самый простой путь)
+----------------------------------
+1. Распакуйте архив в любую папку.
+2. Откройте Android Studio (версии Narwhal или новее):
+      File -> Open -> выберите папку online06-shop-app
+3. Дождитесь, пока Gradle Sync закончится (первый раз скачивает ~200 МБ,
+   нужен интернет только для этого).
+4. Нажмите зелёную кнопку Run ▶ (или Shift+F10).
+5. Приложение откроется на «Главной».
+
+Требуется: JDK 17 (в Android Studio уже встроен), Android SDK 36.
+Studio сама предложит установить недостающий SDK, если его нет.
+
+КАК СОБРАТЬ БЕЗ ANDROID STUDIO
+------------------------------
+В папке есть Gradle Wrapper, поэтому достаточно JDK 17:
+
+    Linux / macOS:   ./gradlew assembleDebug
+    Windows:         gradlew.bat assembleDebug
+
+Готовый APK появится здесь:
+    app/build/outputs/apk/debug/app-debug.apk
+
+Если команда ./gradlew пишет «Permission denied», выполните один раз:
+    chmod +x gradlew
+
+ЧТО ПОМЕНЯТЬ ПОД СЕБЯ
+---------------------
+Все настройки в одном файле:
+    app/src/main/java/ru/online06/shop/AppConfig.kt
+
+  - телефон WhatsApp менеджера, username Telegram, ссылка на Max
+  - адрес склада для самовывоза и часы работы
+  - стоимость доставки (199 ₽) и порог бесплатной доставки (5 000 ₽)
+  - минимальная сумма заказа (1 000 ₽)
+  - список баннеров на главной и популярные запросы
+  - USE_NETWORK_IMAGES: false — локальные картинки-заглушки (без интернета)
+                         true  — реальные ссылки на фото из products.json
+
+Товары и цены:
+    app/src/main/assets/products.json
+
+Цвета, шрифты, закругления (зелёный + фуксия):
+    app/src/main/java/ru/online06/shop/ui/theme/Color.kt, Type.kt, Shapes.kt
+
+Все тексты интерфейса:
+    app/src/main/res/values/strings.xml
+
+СТРУКТУРА
+---------
+    app/src/main/java/ru/online06/shop/
+      AppConfig.kt            все настраиваемые значения
+      domain/model/           Product, Category, CartItem, Order, Customer
+      domain/repository/      интерфейсы — единственная точка данных для экранов
+      data/assets/            чтение products.json (локальный каталог)
+      data/local/             Room: корзина, избранное, заказы, данные клиента
+      data/prefs/             DataStore: тема и мессенджер по умолчанию
+      data/remote/            готовый слой REST API (не активирован)
+      di/                     Hilt: здесь меняется источник данных на сервер
+      ui/theme/               цвета, шрифты, формы
+      ui/navigation/          маршруты и нижняя панель из 5 вкладок
+      ui/components/          карточка товара, поиск, баннеры, состояния
+      ui/home|catalog|search|product|favorites|cart|checkout|profile|contact/
+      util/                   формат «12 990 ₽», маска телефона, мессенджеры
+
+ПОДКЛЮЧЕНИЕ СВОЕГО СЕРВЕРА
+--------------------------
+Инструкция: docs/BACKEND_MIGRATION.md
+Понадобится заменить 2 строки в di/DataModule.kt — экраны менять не нужно.
+
+ЕСЛИ ЧТО-ТО НЕ СОБИРАЕТСЯ
+-------------------------
+Смотрите docs/TROUBLESHOOTING.md — там разобраны типовые ошибки
+Gradle, KSP, Compose, картинок и мессенджеров.
+
+ПЕРЕД ПУБЛИКАЦИЕЙ
+------------------
+Пройдите чек-лист: docs/TESTING_CHECKLIST.md
+и замените в di/DbModule.kt fallbackToDestructiveMigration() на настоящие
+миграции Room, иначе обновление приложения удалит клиенту историю заказов.

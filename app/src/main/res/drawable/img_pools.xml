@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Плейсхолдер категории «Бассейны» -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#0891B2" android:pathData="M0,0h108v108h-108z" />
+    <path android:fillColor="#BBF7FB" android:pathData="M20,34 a10,10 0 1,0 20,0 a10,10 0 1,0 -20,0" />
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="7" android:strokeLineCap="round"
+        android:pathData="M14,66 q10,-12 20,0 t20,0 t20,0" />
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="7" android:strokeLineCap="round"
+        android:pathData="M14,88 q10,-12 20,0 t20,0 t20,0" />
+</vector>

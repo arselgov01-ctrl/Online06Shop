@@ -1,0 +1,13 @@
+*.iml
+.gradle/
+local.properties
+.idea/
+.DS_Store
+build/
+captures/
+.externalNativeBuild/
+.cxx/
+app/schemas/ru.online06.shop.data.local.AppDatabase/1.json
+*.apk
+*.aab
+*.keystore

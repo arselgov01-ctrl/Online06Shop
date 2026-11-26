@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Базовые цвета приложения.
+  Основная палитра (зелёный + фуксия) настраивается в ui/theme/Color.kt (шаг 2),
+  здесь только то, что нужно ресурсам XML (окно, иконка).
+-->
+<resources>
+    <!-- Фон окна до отрисовки Compose -->
+    <color name="window_background_light">#F6F7F9</color>
+    <color name="window_background_dark">#121417</color>
+
+    <!-- Иконка приложения -->
+    <color name="ic_launcher_background">#0E8A3E</color>
+    <color name="ic_launcher_accent">#E0119B</color>
+</resources>
