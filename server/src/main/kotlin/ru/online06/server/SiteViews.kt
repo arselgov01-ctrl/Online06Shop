@@ -107,6 +107,7 @@ internal fun HTML.siteLayout(
 }
 
 // Иконки вкладок (контурные; у активной вкладки закрашиваются части с классом f).
+private const val ICON_HEART = """<svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>"""
 private const val ICON_HOME = """<svg viewBox="0 0 24 24"><path class="f" d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>"""
 private const val ICON_CATALOG = """<svg viewBox="0 0 24 24"><rect class="f" x="3" y="3" width="7" height="7" rx="1.5"/><rect class="f" x="14" y="3" width="7" height="7" rx="1.5"/><rect class="f" x="3" y="14" width="7" height="7" rx="1.5"/><rect class="f" x="14" y="14" width="7" height="7" rx="1.5"/></svg>"""
 private const val ICON_SEARCH = """<svg class="bold" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>"""
@@ -170,6 +171,14 @@ private fun FlowContent.stockLabel(stock: Int, classes: String) {
     div("$classes $cls") { +availabilityText(stock) }
 }
 
+private fun FlowContent.favButton(productId: String, big: Boolean = false) {
+    button(type = ButtonType.button, classes = if (big) "fav big" else "fav") {
+        attributes["data-fav"] = productId
+        attributes["aria-label"] = "В избранное"
+        unsafe { raw(ICON_HEART) }
+    }
+}
+
 private fun FlowContent.addToCartButton(product: ProductDto, extraClasses: String = "", useQty: Boolean = false) {
     button(type = ButtonType.button, classes = "add-btn $extraClasses".trim()) {
         attributes["data-add"] = "1"
@@ -205,6 +214,7 @@ private fun FlowContent.productCard(product: ProductDto) {
             stockLabel(product.stock, "card-stock")
             priceBlock(product)
         }
+        favButton(product.id)
         addToCartButton(product)
     }
 }
@@ -410,7 +420,10 @@ fun HTML.productPage(product: ProductDto, category: CategoryDto?, viewer: Viewer
                 }
             }
             div {
-                h1("p-title") { +product.name }
+                div("p-head") {
+                    h1("p-title") { +product.name }
+                    favButton(product.id, big = true)
+                }
                 stockLabel(product.stock, "p-stock")
                 priceBlock(product, big = true)
 
@@ -654,6 +667,15 @@ fun HTML.profilePage(viewer: Viewer?) =
             }
         }
 
+        a(href = "/favorites", classes = "box row-btn") {
+            span("heart-ic") { +"♥" }
+            div("grow") {
+                b { +"Избранное" }
+                small { +"Товары, которые вы отметили сердечком" }
+            }
+            span { +"›" }
+        }
+
         div("box") {
             h3 { +"Мои данные" }
             p("hint") { +"Имя, телефон и адрес хранятся только в этом браузере и подставляются при оформлении заказа." }
@@ -685,6 +707,18 @@ fun HTML.profilePage(viewer: Viewer?) =
                 a(href = "https://t.me/${Shop.TELEGRAM_USER}", classes = "btn tg") { +"Telegram" }
                 a(href = Shop.MAX_URL, classes = "btn max") { +"Max" }
                 a(href = Shop.PHONE_LINK, classes = "btn light") { +"Позвонить" }
+            }
+        }
+    }
+
+/** Избранное хранится в браузере (localStorage); страница рисуется скриптом по данным /api/catalog. */
+fun HTML.favoritesPage(viewer: Viewer? = null) =
+    siteLayout(pageTitle = "Избранное", description = "Избранные товары ${Shop.NAME}", active = "profile", viewer = viewer) {
+        h1("page-title") { +"Избранное" }
+        div("sec") {
+            div {
+                id = "fav-root"
+                div("hint") { +"Загружаем избранное…" }
             }
         }
     }

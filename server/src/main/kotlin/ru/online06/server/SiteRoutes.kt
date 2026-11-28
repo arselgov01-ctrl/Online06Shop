@@ -52,6 +52,10 @@ fun Route.siteRoutes(store: CatalogStore, users: UserStore) {
         call.respondHtml(HttpStatusCode.OK) { cartPage(call.viewer(users)) }
     }
 
+    get("/favorites") {
+        call.respondHtml(HttpStatusCode.OK) { favoritesPage(call.viewer(users)) }
+    }
+
     get("/profile") {
         call.respondHtml(HttpStatusCode.OK) { profilePage(call.viewer(users)) }
     }

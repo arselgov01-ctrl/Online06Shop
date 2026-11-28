@@ -6,6 +6,7 @@
   var CART_KEY = 'o06.cart';
   var CUSTOMER_KEY = 'o06.customer';
   var THEME_KEY = 'o06.theme';
+  var FAV_KEY = 'o06.fav';
 
   function read(key, fallback) {
     try { var v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch (e) { return fallback; }
@@ -33,6 +34,72 @@
     el.classList.add('show');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2200);
+  }
+
+
+  // ---------- избранное ----------
+  var HEART = '<svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
+  var Fav = {
+    ids: function () { return read(FAV_KEY, []); },
+    has: function (id) { return Fav.ids().indexOf(id) >= 0; },
+    toggle: function (id) {
+      var a = Fav.ids(), i = a.indexOf(id);
+      if (i >= 0) a.splice(i, 1); else a.push(id);
+      write(FAV_KEY, a);
+      return i < 0;
+    },
+    paint: function () {
+      var ids = Fav.ids();
+      Array.prototype.forEach.call(document.querySelectorAll('[data-fav]'), function (b) {
+        var on = ids.indexOf(b.getAttribute('data-fav')) >= 0;
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-label', on ? 'Убрать из избранного' : 'В избранное');
+      });
+    }
+  };
+  Fav.paint();
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('[data-fav]') : null;
+    if (!b) return;
+    e.preventDefault();
+    var added = Fav.toggle(b.getAttribute('data-fav'));
+    Fav.paint();
+    toast(added ? 'Добавлено в избранное' : 'Убрано из избранного');
+    if (document.getElementById('fav-root')) drawFavorites();
+  });
+
+  function cardHtml(p) {
+    var cat = KNOWN[p.category] ? p.category : 'other';
+    var disc = p.oldPrice && p.oldPrice > p.price ? Math.floor((p.oldPrice - p.price) * 100 / p.oldPrice) : 0;
+    var st = p.stock <= 0 ? ['stock-out', 'Нет в наличии'] : p.stock <= 3 ? ['stock-low', 'Осталось мало: ' + p.stock + ' шт.'] : ['stock-in', 'В наличии: ' + p.stock + ' шт.'];
+    var img = p.images && p.images[0] && /^https?:\/\//.test(p.images[0]) ? '<img src="' + esc(p.images[0]) + '" alt="' + esc(p.name) + '" loading="lazy" onerror="this.remove()">' : '';
+    var attrs = ' data-add="1" data-id="' + esc(p.id) + '" data-name="' + esc(p.name) + '" data-price="' + p.price + '" data-stock="' + p.stock + '" data-cat="' + esc(p.category) + '"';
+    return '<div class="card"><a href="/product/' + encodeURIComponent(p.id) + '" class="card-link"><div class="card-img ph ph-' + cat + '">' +
+      (disc >= 1 ? '<div class="badge">Скидка ' + disc + '%</div>' : '') + '<div class="ph-icon">' + (ICONS[cat] || '•••') + '</div>' + img + '</div>' +
+      '<div class="card-name">' + esc(p.name) + '</div><div class="card-stock ' + st[0] + '">' + st[1] + '</div>' +
+      '<div class="price-row"><span class="price">' + rub(p.price) + '</span>' + (disc >= 1 ? '<span class="old">' + rub(p.oldPrice) + '</span>' : '') + '</div></a>' +
+      '<button type="button" class="fav" data-fav="' + esc(p.id) + '">' + HEART + '</button>' +
+      '<button type="button" class="add-btn"' + attrs + (p.stock <= 0 ? ' disabled' : '') + '>' + (p.stock <= 0 ? 'Нет в наличии' : 'В корзину') + '</button></div>';
+  }
+
+  var favProducts = null;
+  function drawFavorites() {
+    var box = document.getElementById('fav-root');
+    var ids = Fav.ids();
+    var list = (favProducts || []).filter(function (p) { return ids.indexOf(p.id) >= 0; });
+    if (!list.length) {
+      box.innerHTML = '<div class="empty"><h2>В избранном пусто</h2><p>Нажимайте на сердечко в карточке товара — он появится здесь.</p><a class="btn green" href="/catalog">Перейти в каталог</a></div>';
+      return;
+    }
+    box.innerHTML = '<div class="grid">' + list.map(cardHtml).join('') + '</div>';
+    Fav.paint();
+  }
+  if (document.getElementById('fav-root')) {
+    fetch('/api/catalog', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
+      favProducts = d.products; drawFavorites();
+    }).catch(function () {
+      document.getElementById('fav-root').innerHTML = '<div class="empty"><h2>Не удалось загрузить данные</h2></div>';
+    });
   }
 
   // ---------- корзина ----------
