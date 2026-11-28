@@ -8,48 +8,48 @@ import io.ktor.server.routing.Route
 import io.ktor.server.routing.get
 
 /** Публичный сайт: главная, каталог, категории, товар, поиск, контакты. Пароль не нужен. */
-fun Route.siteRoutes(store: CatalogStore) {
+fun Route.siteRoutes(store: CatalogStore, users: UserStore) {
 
     get("/") {
-        call.respondHtml(HttpStatusCode.OK) { homePage(store.listCategories(), store.listProducts()) }
+        call.respondHtml(HttpStatusCode.OK) { homePage(store.listCategories(), store.listProducts(), call.viewer(users)) }
     }
 
     get("/catalog") {
         val sort = Sort.from(call.request.queryParameters["sort"])
-        call.respondHtml(HttpStatusCode.OK) { catalogPage(store.listCategories(), store.listProducts(), sort) }
+        call.respondHtml(HttpStatusCode.OK) { catalogPage(store.listCategories(), store.listProducts(), sort, call.viewer(users)) }
     }
 
     get("/category/{slug}") {
         val slug = call.parameters["slug"].orEmpty()
         val category = store.category(slug)
         if (category == null) {
-            call.respondHtml(HttpStatusCode.NotFound) { notFoundPage() }
+            call.respondHtml(HttpStatusCode.NotFound) { notFoundPage(call.viewer(users)) }
             return@get
         }
         val sort = Sort.from(call.request.queryParameters["sort"])
         val products = store.listProducts().filter { it.category == slug }
-        call.respondHtml(HttpStatusCode.OK) { categoryPage(category, products, sort) }
+        call.respondHtml(HttpStatusCode.OK) { categoryPage(category, products, sort, call.viewer(users)) }
     }
 
     get("/product/{id}") {
         val product = store.product(call.parameters["id"].orEmpty())
         if (product == null) {
-            call.respondHtml(HttpStatusCode.NotFound) { notFoundPage() }
+            call.respondHtml(HttpStatusCode.NotFound) { notFoundPage(call.viewer(users)) }
             return@get
         }
         val category = store.category(product.category)
-        call.respondHtml(HttpStatusCode.OK) { productPage(product, category) }
+        call.respondHtml(HttpStatusCode.OK) { productPage(product, category, call.viewer(users)) }
     }
 
     get("/search") {
         val query = call.request.queryParameters["q"].orEmpty().trim().take(100)
         val results = if (query.isBlank()) emptyList()
         else searchProducts(store.listProducts(), store.listCategories(), query)
-        call.respondHtml(HttpStatusCode.OK) { searchPage(query, results) }
+        call.respondHtml(HttpStatusCode.OK) { searchPage(query, results, call.viewer(users)) }
     }
 
     get("/contacts") {
-        call.respondHtml(HttpStatusCode.OK) { contactsPage() }
+        call.respondHtml(HttpStatusCode.OK) { contactsPage(call.viewer(users)) }
     }
 
     get("/static/site.css") { call.respondResource("static/site.css", ContentType.Text.CSS) }

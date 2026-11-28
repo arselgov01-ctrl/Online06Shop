@@ -61,6 +61,23 @@ class Database(
                 created_at BIGINT NOT NULL
             )
             """.trimIndent(),
+            // Аккаунты: логин в нижнем регистре, пароль — только хэш PBKDF2.
+            """
+            CREATE TABLE IF NOT EXISTS users (
+                login VARCHAR(64) PRIMARY KEY,
+                password_hash VARCHAR(255) NOT NULL,
+                role VARCHAR(16) NOT NULL,
+                created_at BIGINT NOT NULL
+            )
+            """.trimIndent(),
+            // Сессии входа: хранится SHA-256 от токена из cookie.
+            """
+            CREATE TABLE IF NOT EXISTS sessions (
+                token_hash VARCHAR(64) PRIMARY KEY,
+                login VARCHAR(64) NOT NULL,
+                expires_at BIGINT NOT NULL
+            )
+            """.trimIndent(),
             // Служебные числа: сейчас хранится только revision — версия каталога.
             """
             CREATE TABLE IF NOT EXISTS meta (

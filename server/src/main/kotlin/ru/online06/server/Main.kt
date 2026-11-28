@@ -5,9 +5,6 @@ import io.ktor.serialization.kotlinx.json.json
 import io.ktor.server.application.Application
 import io.ktor.server.application.install
 import io.ktor.server.application.log
-import io.ktor.server.auth.Authentication
-import io.ktor.server.auth.UserIdPrincipal
-import io.ktor.server.auth.basic
 import io.ktor.server.engine.embeddedServer
 import io.ktor.server.netty.Netty
 import io.ktor.server.plugins.contentnegotiation.ContentNegotiation
@@ -21,11 +18,13 @@ fun main() {
     val database = Database(config.dbUrl, config.dbUser, config.dbPassword)
     database.createSchema()
     val store = CatalogStore(database)
+    val users = UserStore(database)
+    users.ensureAdmin(config.adminUser, config.adminPassword)
     loadSeed()?.let { store.seedIfEmpty(it) }
 
     println("==============================================================")
     println(" Онлайн 06 — сервер запущен: http://${config.host}:${config.port}")
-    println(" Админка:  http://${config.host}:${config.port}/admin")
+    println(" Вход:     http://${config.host}:${config.port}/login (админ-функции появятся после входа)")
     println(" Логин:    ${config.adminUser}")
     if (config.passwordWasGenerated) {
         println(" Пароль:   ${config.adminPassword}   (создан на этот запуск;")
@@ -36,12 +35,12 @@ fun main() {
     println("==============================================================")
 
     embeddedServer(Netty, port = config.port, host = config.host) {
-        module(config, store)
+        module(store, users)
     }.start(wait = true)
 }
 
 /** Сборка приложения Ktor: плагины и маршруты. Вынесено отдельно, чтобы можно было тестировать. */
-fun Application.module(config: ServerConfig, store: CatalogStore) {
+fun Application.module(store: CatalogStore, users: UserStore) {
     install(ContentNegotiation) {
         json(AppJson)
     }
@@ -53,23 +52,11 @@ fun Application.module(config: ServerConfig, store: CatalogStore) {
         }
     }
 
-    install(Authentication) {
-        basic("admin") {
-            realm = "Online06 admin"
-            validate { credentials ->
-                if (config.checkAdmin(credentials.name, credentials.password)) {
-                    UserIdPrincipal(credentials.name)
-                } else {
-                    null
-                }
-            }
-        }
-    }
-
     routing {
         publicRoutes(store)
-        siteRoutes(store)
-        adminRoutes(store)
+        authRoutes(users)
+        siteRoutes(store, users)
+        adminRoutes(store, users)
     }
 }
 

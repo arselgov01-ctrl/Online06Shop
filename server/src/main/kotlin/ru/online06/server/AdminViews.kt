@@ -23,6 +23,7 @@ private fun HTML.adminLayout(
         div("topbar") {
             span("brand") { +"Онлайн 06" }
             span("brand-sub") { +"админ-панель" }
+            a(href = "/", classes = "nav") { +"← На сайт" }
             a(href = "/admin/products", classes = if (active == "products") "nav active" else "nav") { +"Товары" }
             a(href = "/admin/categories", classes = if (active == "categories") "nav active" else "nav") { +"Категории" }
         }

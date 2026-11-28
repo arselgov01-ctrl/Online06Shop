@@ -10,11 +10,14 @@ import java.net.URLEncoder
 
 private fun enc(s: String): String = URLEncoder.encode(s, "UTF-8")
 
-private fun HTML.siteLayout(
+data class Viewer(val login: String, val isAdmin: Boolean)
+
+internal fun HTML.siteLayout(
     pageTitle: String,
     description: String,
     active: String,
     query: String = "",
+    viewer: Viewer? = null,
     content: FlowContent.() -> Unit
 ) {
     val fullTitle = if (pageTitle.isBlank()) "${Shop.NAME} — ${Shop.TAGLINE}" else "$pageTitle — ${Shop.NAME}"
@@ -48,6 +51,24 @@ private fun HTML.siteLayout(
                     a(href = "/", classes = if (active == "home") "active" else "") { +"Главная" }
                     a(href = "/catalog", classes = if (active == "catalog") "active" else "") { +"Каталог" }
                     a(href = "/contacts", classes = if (active == "contacts") "active" else "") { +"Контакты" }
+                    if (viewer == null) {
+                        a(href = "/login") { +"Войти" }
+                    } else {
+                        form(action = "/logout", method = FormMethod.post, classes = "navform") {
+                            span("who") { +viewer.login }
+                            button(type = ButtonType.submit) { +"Выйти" }
+                        }
+                    }
+                }
+            }
+        }
+        if (viewer != null && viewer.isAdmin) {
+            div("adminbar") {
+                div("wrap adminbar-in") {
+                    span("adminbar-title") { +"Режим администратора" }
+                    a(href = "/admin/products/new") { +"+ Добавить товар" }
+                    a(href = "/admin/products") { +"Все товары" }
+                    a(href = "/admin/categories") { +"Категории" }
                 }
             }
         }
@@ -174,11 +195,12 @@ private fun FlowContent.sortForm(action: String, sort: Sort, extra: Map<String, 
 
 // ---------------------------------------------------------------- страницы
 
-fun HTML.homePage(categories: List<CategoryDto>, products: List<ProductDto>) =
+fun HTML.homePage(categories: List<CategoryDto>, products: List<ProductDto>, viewer: Viewer? = null) =
     siteLayout(
         pageTitle = "",
         description = "${Shop.NAME}: ${Shop.TAGLINE}. Инструмент, велосипеды, бассейны, электроника и товары для дома.",
-        active = "home"
+        active = "home",
+        viewer = viewer
     ) {
         div("banners") {
             BANNERS.forEach { b ->
@@ -217,11 +239,12 @@ fun HTML.homePage(categories: List<CategoryDto>, products: List<ProductDto>) =
         }
     }
 
-fun HTML.catalogPage(categories: List<CategoryDto>, products: List<ProductDto>, sort: Sort) =
+fun HTML.catalogPage(categories: List<CategoryDto>, products: List<ProductDto>, sort: Sort, viewer: Viewer? = null) =
     siteLayout(
         pageTitle = "Каталог",
         description = "Весь каталог ${Shop.NAME}: ${pluralProducts(products.size)} в ${categories.size} категориях.",
-        active = "catalog"
+        active = "catalog",
+        viewer = viewer
     ) {
         h1("page-title") { +"Каталог" }
         div("page-sub") { +pluralProducts(products.size) }
@@ -248,11 +271,12 @@ fun HTML.catalogPage(categories: List<CategoryDto>, products: List<ProductDto>, 
         }
     }
 
-fun HTML.categoryPage(category: CategoryDto, products: List<ProductDto>, sort: Sort) =
+fun HTML.categoryPage(category: CategoryDto, products: List<ProductDto>, sort: Sort, viewer: Viewer? = null) =
     siteLayout(
         pageTitle = category.title,
         description = category.shortDescription.ifBlank { "${category.title} в ${Shop.NAME}" },
-        active = "catalog"
+        active = "catalog",
+        viewer = viewer
     ) {
         div("crumbs") {
             a(href = "/") { +"Главная" }
@@ -265,17 +289,24 @@ fun HTML.categoryPage(category: CategoryDto, products: List<ProductDto>, sort: S
             if (category.shortDescription.isNotBlank()) +"${category.shortDescription} · "
             +pluralProducts(products.size)
         }
+        if (viewer != null && viewer.isAdmin) {
+            div("admin-actions") {
+                a(href = "/admin/products/new", classes = "btn green") { +"+ Добавить товар" }
+                a(href = "/admin/categories?edit=${enc(category.slug)}", classes = "btn light") { +"Изменить категорию" }
+            }
+        }
         sortForm("/category/${enc(category.slug)}", sort)
         if (products.isEmpty()) emptyState("В этой категории пока нет товаров", "Загляните в другие разделы каталога.")
         else productGrid(sortProducts(products, sort))
     }
 
-fun HTML.searchPage(query: String, results: List<ProductDto>) =
+fun HTML.searchPage(query: String, results: List<ProductDto>, viewer: Viewer? = null) =
     siteLayout(
         pageTitle = if (query.isBlank()) "Поиск" else "Поиск: $query",
         description = "Поиск по каталогу ${Shop.NAME}",
         active = "catalog",
-        query = query
+        query = query,
+        viewer = viewer
     ) {
         h1("page-title") { +"Поиск" }
         when {
@@ -295,12 +326,13 @@ fun HTML.searchPage(query: String, results: List<ProductDto>) =
         }
     }
 
-fun HTML.productPage(product: ProductDto, category: CategoryDto?) {
+fun HTML.productPage(product: ProductDto, category: CategoryDto?, viewer: Viewer? = null) {
     val shortDescription = product.description.replace(Regex("\\s+"), " ").take(160)
     siteLayout(
         pageTitle = product.name,
         description = shortDescription.ifBlank { "${product.name} — ${formatRubles(product.price)}" },
-        active = "catalog"
+        active = "catalog",
+        viewer = viewer
     ) {
         div("crumbs") {
             a(href = "/") { +"Главная" }
@@ -327,6 +359,17 @@ fun HTML.productPage(product: ProductDto, category: CategoryDto?) {
                 h1("p-title") { +product.name }
                 stockLabel(product.stock, "p-stock")
                 priceBlock(product, big = true)
+
+                if (viewer != null && viewer.isAdmin) {
+                    div("admin-actions") {
+                        a(href = "/admin/products/${enc(product.id)}/edit", classes = "btn green") { +"Изменить" }
+                        form(action = "/admin/products/${enc(product.id)}/delete", method = FormMethod.post) {
+                            attributes["onsubmit"] = "return confirm('Удалить товар «' + this.dataset.name + '»?')"
+                            attributes["data-name"] = product.name
+                            button(type = ButtonType.submit, classes = "btn danger") { +"Удалить" }
+                        }
+                    }
+                }
 
                 if (product.description.isNotBlank()) {
                     div("p-block") {
@@ -362,11 +405,12 @@ fun HTML.productPage(product: ProductDto, category: CategoryDto?) {
     }
 }
 
-fun HTML.contactsPage() =
+fun HTML.contactsPage(viewer: Viewer? = null) =
     siteLayout(
         pageTitle = "Контакты и доставка",
         description = "Контакты, режим работы и условия доставки ${Shop.NAME}.",
-        active = "contacts"
+        active = "contacts",
+        viewer = viewer
     ) {
         h1("page-title") { +"Контакты и доставка" }
         div("sec") {
@@ -399,7 +443,85 @@ fun HTML.contactsPage() =
         }
     }
 
-fun HTML.notFoundPage() =
-    siteLayout(pageTitle = "Страница не найдена", description = "Страница не найдена", active = "") {
+fun HTML.notFoundPage(viewer: Viewer? = null) =
+    siteLayout(pageTitle = "Страница не найдена", description = "Страница не найдена", active = "", viewer = viewer) {
         emptyState("Страница не найдена", "Возможно, товар удалён или ссылка набрана с ошибкой.")
+    }
+
+// ---------------------------------------------------------------- вход и регистрация
+
+private fun FlowContent.errorList(errors: List<String>) {
+    if (errors.isNotEmpty()) {
+        div("err") { errors.forEach { div { +it } } }
+    }
+}
+
+fun HTML.loginPage(viewer: Viewer?, login: String, next: String, errors: List<String>) =
+    siteLayout(pageTitle = "Вход", description = "Вход в ${Shop.NAME}", active = "", viewer = viewer) {
+        div("auth-card") {
+            h1("page-title") { +"Вход" }
+            errorList(errors)
+            form(action = "/login", method = FormMethod.post) {
+                hiddenInput(name = "next") { value = next }
+                label("field") {
+                    +"Логин"
+                    input(type = InputType.text, name = "login") {
+                        value = login
+                        attributes["autocomplete"] = "username"
+                        attributes["autocapitalize"] = "none"
+                        required = true
+                    }
+                }
+                label("field") {
+                    +"Пароль"
+                    input(type = InputType.password, name = "password") {
+                        attributes["autocomplete"] = "current-password"
+                        required = true
+                    }
+                }
+                button(type = ButtonType.submit, classes = "btn green wide") { +"Войти" }
+            }
+            p("auth-alt") {
+                +"Нет аккаунта? "
+                a(href = "/register") { +"Зарегистрироваться" }
+            }
+        }
+    }
+
+fun HTML.registerPage(viewer: Viewer?, login: String, errors: List<String>) =
+    siteLayout(pageTitle = "Регистрация", description = "Регистрация в ${Shop.NAME}", active = "", viewer = viewer) {
+        div("auth-card") {
+            h1("page-title") { +"Регистрация" }
+            errorList(errors)
+            form(action = "/register", method = FormMethod.post) {
+                label("field") {
+                    +"Логин (латиницей)"
+                    input(type = InputType.text, name = "login") {
+                        value = login
+                        attributes["autocomplete"] = "username"
+                        attributes["autocapitalize"] = "none"
+                        required = true
+                    }
+                }
+                label("field") {
+                    +"Пароль (не короче ${Credentials.MIN_PASSWORD} символов)"
+                    input(type = InputType.password, name = "password") {
+                        attributes["autocomplete"] = "new-password"
+                        required = true
+                    }
+                }
+                label("field") {
+                    +"Повторите пароль"
+                    input(type = InputType.password, name = "password2") {
+                        attributes["autocomplete"] = "new-password"
+                        required = true
+                    }
+                }
+                button(type = ButtonType.submit, classes = "btn green wide") { +"Создать аккаунт" }
+            }
+            p("auth-alt") {
+                +"Уже есть аккаунт? "
+                a(href = "/login") { +"Войти" }
+            }
+        }
     }

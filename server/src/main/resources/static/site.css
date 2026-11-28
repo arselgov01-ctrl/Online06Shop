@@ -179,3 +179,26 @@ img { max-width: 100%; }
 .footer p { margin: 0 0 4px; color: var(--muted); font-size: 14px; }
 .footer a:hover { color: var(--green); text-decoration: underline; }
 .copy { padding: 12px 16px; text-align: center; color: var(--muted); font-size: 13px; border-top: 1px solid var(--surface2); }
+
+/* ---------- Аккаунты и режим администратора ---------- */
+.navform { display: flex; align-items: center; gap: 8px; margin: 0; }
+.navform .who { color: var(--muted); font-size: 13px; }
+.navform button { border: 0; background: var(--surface2); color: var(--text); font: inherit; font-weight: 600;
+  padding: 8px 14px; border-radius: 10px; cursor: pointer; }
+.navform button:hover { background: var(--outline); }
+.adminbar { background: var(--price-container); color: var(--text); }
+.adminbar-in { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding-top: 8px; padding-bottom: 8px; font-size: 14px; }
+.adminbar-title { font-weight: 700; margin-right: auto; }
+.adminbar a { font-weight: 600; text-decoration: underline; }
+.admin-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.admin-actions form { margin: 0; }
+.btn.danger { background: var(--out); color: #fff; }
+.auth-card { max-width: 400px; margin: 16px auto; background: var(--surface); padding: 22px; border-radius: 16px; box-shadow: var(--shadow); }
+.field { display: block; margin: 14px 0; font-size: 13px; color: var(--muted); }
+.field input { display: block; width: 100%; margin-top: 4px; padding: 11px 14px; font: inherit; font-size: 15px; color: var(--text);
+  background: var(--bg); border: 1px solid var(--outline); border-radius: 12px; }
+.field input:focus { outline: none; border-color: var(--green); }
+.btn.wide { width: 100%; margin-top: 6px; }
+.err { background: var(--price-container); border-radius: 12px; padding: 10px 14px; margin: 12px 0; font-size: 14px; }
+.auth-alt { margin: 16px 0 0; text-align: center; color: var(--muted); }
+.auth-alt a { color: var(--green); font-weight: 600; }
