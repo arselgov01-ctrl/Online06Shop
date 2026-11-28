@@ -68,6 +68,7 @@ fun Application.module(config: ServerConfig, store: CatalogStore) {
 
     routing {
         publicRoutes(store)
+        siteRoutes(store)
         adminRoutes(store)
     }
 }
