@@ -1,0 +1,23 @@
+# Caddy принимает запросы из интернета, сам получает и продлевает сертификат HTTPS
+# (Let's Encrypt) и передаёт запросы серверу. Заголовок Host передаётся как есть —
+# на нём держится защита форм админки.
+
+{$DOMAIN} {
+	encode gzip
+
+	header {
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		-Server
+	}
+
+	# Чтобы открыть админку только с вашего IP-адреса, уберите «#» у строк ниже
+	# и замените 203.0.113.10 на свой адрес (узнать: поиск «мой IP»).
+	# @admin_blocked {
+	# 	path /admin*
+	# 	not remote_ip 203.0.113.10
+	# }
+	# respond @admin_blocked 403
+
+	reverse_proxy app:8080
+}
