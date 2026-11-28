@@ -2,19 +2,22 @@ package ru.online06.server
 
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.ApplicationCallPipeline
+import io.ktor.server.application.call
 import io.ktor.server.html.respondHtml
 import io.ktor.server.request.receiveParameters
+import io.ktor.server.request.uri
 import io.ktor.server.response.respondRedirect
 import io.ktor.server.response.respondText
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.get
+import io.ktor.server.routing.intercept
 import io.ktor.server.routing.post
 import io.ktor.server.routing.route
 import java.net.URLEncoder
 
 /**
- * Админка: /admin/... Доступ по логину и паролю (HTTP Basic: браузер сам показывает окно входа).
- * Basic безопасен только поверх HTTPS — на боевом сервере HTTPS обязателен (см. server/README.md).
+ * Админка: /admin/... Доступ только у вошедшего аккаунта с ролью администратора (вход на /login).
+ * Вход безопасен только поверх HTTPS — на боевом сервере HTTPS обязателен (см. server/README.md).
  */
 fun Route.adminRoutes(store: CatalogStore, users: UserStore) {
     route("/admin") {
@@ -23,7 +26,7 @@ fun Route.adminRoutes(store: CatalogStore, users: UserStore) {
             val user = call.currentUser(users)
             when {
                 user == null -> {
-                    call.respondRedirect("/login?next=" + encode(call.request.local.uri))
+                    call.respondRedirect("/login?next=" + encode(call.request.uri))
                     finish()
                 }
                 !user.isAdmin -> {
