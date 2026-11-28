@@ -48,6 +48,14 @@ fun Route.siteRoutes(store: CatalogStore, users: UserStore) {
         call.respondHtml(HttpStatusCode.OK) { searchPage(query, results, call.viewer(users)) }
     }
 
+    get("/cart") {
+        call.respondHtml(HttpStatusCode.OK) { cartPage(call.viewer(users)) }
+    }
+
+    get("/profile") {
+        call.respondHtml(HttpStatusCode.OK) { profilePage(call.viewer(users)) }
+    }
+
     get("/contacts") {
         call.respondHtml(HttpStatusCode.OK) { contactsPage(call.viewer(users)) }
     }

@@ -18,6 +18,7 @@ internal fun HTML.siteLayout(
     active: String,
     query: String = "",
     viewer: Viewer? = null,
+    pageClass: String = "",
     content: FlowContent.() -> Unit
 ) {
     val fullTitle = if (pageTitle.isBlank()) "${Shop.NAME} — ${Shop.TAGLINE}" else "$pageTitle — ${Shop.NAME}"
@@ -28,6 +29,10 @@ internal fun HTML.siteLayout(
         meta(name = "description", content = description)
         meta(name = "theme-color", content = "#0E8A3E")
         link(rel = "stylesheet", href = "/static/site.css")
+        script {
+            // Выбранная тема применяется до отрисовки, чтобы страница не мигала.
+            unsafe { raw("try{var t=localStorage.getItem('o06.theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}") }
+        }
     }
     body {
         div("header") {
@@ -72,7 +77,7 @@ internal fun HTML.siteLayout(
                 }
             }
         }
-        div("wrap page") { content() }
+        div(if (pageClass.isBlank()) "wrap page" else "wrap page $pageClass") { content() }
         div("footer") {
             div("wrap footer-in") {
                 div {
@@ -96,7 +101,36 @@ internal fun HTML.siteLayout(
             }
             div("copy") { +"© ${Shop.NAME}, ${Shop.REGION}" }
         }
+        bottomBar(active)
         script(src = "/static/site.js") { attributes["defer"] = "defer" }
+    }
+}
+
+// Иконки вкладок (контурные; у активной вкладки закрашиваются части с классом f).
+private const val ICON_HOME = """<svg viewBox="0 0 24 24"><path class="f" d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>"""
+private const val ICON_CATALOG = """<svg viewBox="0 0 24 24"><rect class="f" x="3" y="3" width="7" height="7" rx="1.5"/><rect class="f" x="14" y="3" width="7" height="7" rx="1.5"/><rect class="f" x="3" y="14" width="7" height="7" rx="1.5"/><rect class="f" x="14" y="14" width="7" height="7" rx="1.5"/></svg>"""
+private const val ICON_SEARCH = """<svg class="bold" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>"""
+private const val ICON_CART = """<svg viewBox="0 0 24 24"><path class="f" d="M6.4 7H20l-2 8H7.4z"/><path d="M3 4h2.2l2.2 11h10.4l2-8H6.4"/><circle cx="9" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg>"""
+private const val ICON_PROFILE = """<svg viewBox="0 0 24 24"><circle class="f" cx="12" cy="8" r="4"/><path class="f" d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z"/></svg>"""
+
+private data class Tab(val key: String, val href: String, val label: String, val icon: String)
+
+/** Нижняя панель как в приложении: пять вкладок, у «Корзины» бейдж с количеством. На телефоне видна, на компьютере скрыта. */
+private fun FlowContent.bottomBar(active: String) {
+    nav("bottombar") {
+        listOf(
+            Tab("home", "/", "Главная", ICON_HOME),
+            Tab("catalog", "/catalog", "Каталог", ICON_CATALOG),
+            Tab("search", "/search", "Поиск", ICON_SEARCH),
+            Tab("cart", "/cart", "Корзина", ICON_CART),
+            Tab("profile", "/profile", "Профиль", ICON_PROFILE)
+        ).forEach { tab ->
+            a(href = tab.href, classes = if (active == tab.key) "tab on" else "tab") {
+                div("pill") { unsafe { raw(tab.icon) } }
+                span { +tab.label }
+                if (tab.key == "cart") span("cart-badge") { id = "cart-badge" }
+            }
+        }
     }
 }
 
@@ -136,9 +170,27 @@ private fun FlowContent.stockLabel(stock: Int, classes: String) {
     div("$classes $cls") { +availabilityText(stock) }
 }
 
+private fun FlowContent.addToCartButton(product: ProductDto, extraClasses: String = "", useQty: Boolean = false) {
+    button(type = ButtonType.button, classes = "add-btn $extraClasses".trim()) {
+        attributes["data-add"] = "1"
+        attributes["data-id"] = product.id
+        attributes["data-name"] = product.name
+        attributes["data-price"] = product.price.toString()
+        attributes["data-stock"] = product.stock.toString()
+        attributes["data-cat"] = product.category
+        if (useQty) attributes["data-useqty"] = "1"
+        if (product.stock <= 0) {
+            disabled = true
+            +"Нет в наличии"
+        } else {
+            +"В корзину"
+        }
+    }
+}
+
 private fun FlowContent.productCard(product: ProductDto) {
-    a(href = "/product/${enc(product.id)}", classes = "card") {
-        div("card-img-wrap") {
+    div("card") {
+        a(href = "/product/${enc(product.id)}", classes = "card-link") {
             div("card-img ph ${placeholderClass(product.category)}") {
                 discountPercent(product.price, product.oldPrice)?.let { div("badge") { +"Скидка $it%" } }
                 div("ph-icon") { +categoryIcon(product.category) }
@@ -149,10 +201,11 @@ private fun FlowContent.productCard(product: ProductDto) {
                     }
                 }
             }
+            div("card-name") { +product.name }
+            stockLabel(product.stock, "card-stock")
+            priceBlock(product)
         }
-        div("card-name") { +product.name }
-        stockLabel(product.stock, "card-stock")
-        priceBlock(product)
+        addToCartButton(product)
     }
 }
 
@@ -304,7 +357,7 @@ fun HTML.searchPage(query: String, results: List<ProductDto>, viewer: Viewer? = 
     siteLayout(
         pageTitle = if (query.isBlank()) "Поиск" else "Поиск: $query",
         description = "Поиск по каталогу ${Shop.NAME}",
-        active = "catalog",
+        active = "search",
         query = query,
         viewer = viewer
     ) {
@@ -332,7 +385,8 @@ fun HTML.productPage(product: ProductDto, category: CategoryDto?, viewer: Viewer
         pageTitle = product.name,
         description = shortDescription.ifBlank { "${product.name} — ${formatRubles(product.price)}" },
         active = "catalog",
-        viewer = viewer
+        viewer = viewer,
+        pageClass = if (product.stock > 0) "has-buybar" else ""
     ) {
         div("crumbs") {
             a(href = "/") { +"Главная" }
@@ -359,6 +413,31 @@ fun HTML.productPage(product: ProductDto, category: CategoryDto?, viewer: Viewer
                 h1("p-title") { +product.name }
                 stockLabel(product.stock, "p-stock")
                 priceBlock(product, big = true)
+
+                if (product.stock > 0) {
+                    div("buybar") {
+                        attributes["data-price"] = product.price.toString()
+                        attributes["data-stock"] = product.stock.toString()
+                        div("stepper") {
+                            button(type = ButtonType.button) {
+                                attributes["data-step"] = "-1"
+                                attributes["aria-label"] = "Меньше"
+                                +"−"
+                            }
+                            span("qty") { id = "buy-qty"; +"1" }
+                            button(type = ButtonType.button) {
+                                attributes["data-step"] = "1"
+                                attributes["aria-label"] = "Больше"
+                                +"+"
+                            }
+                        }
+                        div("buy-sum") {
+                            small { +"Итого" }
+                            b { id = "buy-total"; +formatRubles(product.price) }
+                        }
+                        addToCartButton(product, useQty = true)
+                    }
+                }
 
                 if (viewer != null && viewer.isAdmin) {
                     div("admin-actions") {
@@ -522,6 +601,90 @@ fun HTML.registerPage(viewer: Viewer?, login: String, errors: List<String>) =
             p("auth-alt") {
                 +"Уже есть аккаунт? "
                 a(href = "/login") { +"Войти" }
+            }
+        }
+    }
+
+// ---------------------------------------------------------------- корзина и профиль
+
+/** Корзина целиком рисуется в браузере (site.js): товары лежат в localStorage, как в приложении они лежат на телефоне. */
+fun HTML.cartPage(viewer: Viewer? = null) =
+    siteLayout(pageTitle = "Корзина", description = "Корзина ${Shop.NAME}", active = "cart", viewer = viewer) {
+        div {
+            id = "cart-root"
+            attributes["data-delivery"] = Shop.DELIVERY_PRICE.toString()
+            attributes["data-free-from"] = Shop.FREE_DELIVERY_FROM.toString()
+            attributes["data-min-order"] = Shop.MIN_ORDER.toString()
+            attributes["data-wa"] = Shop.WHATSAPP_NUMBER
+            attributes["data-tg"] = "https://t.me/${Shop.TELEGRAM_USER}"
+            attributes["data-max"] = Shop.MAX_URL
+            attributes["data-warehouse"] = Shop.ADDRESS
+            attributes["data-hours"] = Shop.HOURS
+            div("hint") { +"Загружаем корзину…" }
+        }
+    }
+
+fun HTML.profilePage(viewer: Viewer?) =
+    siteLayout(pageTitle = "Профиль", description = "Профиль и контакты ${Shop.NAME}", active = "profile", viewer = viewer) {
+        h1("page-title") { +"Профиль" }
+
+        div("box") {
+            h3 { +"Аккаунт" }
+            if (viewer == null) {
+                p("hint") { +"Войдите или зарегистрируйтесь, чтобы пользоваться сайтом под своим именем." }
+                div("contact-btns") {
+                    a(href = "/login", classes = "btn green") { +"Войти" }
+                    a(href = "/register", classes = "btn light") { +"Регистрация" }
+                }
+            } else {
+                div("row-link") {
+                    b { +viewer.login }
+                    span("role") { +(if (viewer.isAdmin) "Администратор" else "Покупатель") }
+                }
+                if (viewer.isAdmin) {
+                    div("admin-actions") {
+                        a(href = "/admin/products/new", classes = "btn green") { +"+ Добавить товар" }
+                        a(href = "/admin/products", classes = "btn light") { +"Все товары" }
+                        a(href = "/admin/categories", classes = "btn light") { +"Категории" }
+                    }
+                }
+                form(action = "/logout", method = FormMethod.post) {
+                    button(type = ButtonType.submit, classes = "btn light") { +"Выйти" }
+                }
+            }
+        }
+
+        div("box") {
+            h3 { +"Мои данные" }
+            p("hint") { +"Имя, телефон и адрес хранятся только в этом браузере и подставляются при оформлении заказа." }
+            form {
+                id = "customer-form"
+                label("fld") { +"Имя и фамилия"; input(type = InputType.text, name = "name") { attributes["autocomplete"] = "name" } }
+                label("fld") { +"Телефон"; input(type = InputType.tel, name = "phone") { attributes["autocomplete"] = "tel" } }
+                label("fld") { +"Адрес доставки"; input(type = InputType.text, name = "address") { attributes["autocomplete"] = "street-address" } }
+                button(type = ButtonType.submit, classes = "btn green") { +"Сохранить" }
+            }
+        }
+
+        div("box") {
+            h3 { +"Тема" }
+            div("chips themes") {
+                id = "theme-chips"
+                button(type = ButtonType.button, classes = "chip") { attributes["data-theme-set"] = "system"; +"Как в системе" }
+                button(type = ButtonType.button, classes = "chip") { attributes["data-theme-set"] = "light"; +"Светлая" }
+                button(type = ButtonType.button, classes = "chip") { attributes["data-theme-set"] = "dark"; +"Тёмная" }
+            }
+        }
+
+        div("box") {
+            h3 { +"Контакты" }
+            p("hint") { +"Склад-магазин: ${Shop.ADDRESS}" }
+            p("hint") { +"Часы работы: ${Shop.HOURS}" }
+            div("contact-btns") {
+                a(href = "https://wa.me/${Shop.WHATSAPP_NUMBER}", classes = "btn wa") { +"WhatsApp" }
+                a(href = "https://t.me/${Shop.TELEGRAM_USER}", classes = "btn tg") { +"Telegram" }
+                a(href = Shop.MAX_URL, classes = "btn max") { +"Max" }
+                a(href = Shop.PHONE_LINK, classes = "btn light") { +"Позвонить" }
             }
         }
     }

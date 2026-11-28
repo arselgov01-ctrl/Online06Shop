@@ -9,8 +9,9 @@
   --in: #0E8A3E; --low: #E07A11; --out: #D32F2F;
   --shadow: 0 1px 3px rgba(0, 0, 0, .12);
 }
+/* Тема: по умолчанию как в системе; выбор «Светлая»/«Тёмная» в профиле ставит data-theme на <html>. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --bg: #121417; --surface: #1A1D21; --surface2: #23272C; --outline: #3A4048;
     --text: #F2F4F6; --muted: #A2A9B2;
     --green: #3FCE82; --green-pressed: #2FB56E; --green-container: #0F4F2A; --on-green: #06210F;
@@ -18,6 +19,14 @@
     --in: #3FCE82; --low: #FFB74D; --out: #FF8A80;
     --shadow: 0 1px 3px rgba(0, 0, 0, .5);
   }
+}
+:root[data-theme="dark"] {
+    --bg: #121417; --surface: #1A1D21; --surface2: #23272C; --outline: #3A4048;
+    --text: #F2F4F6; --muted: #A2A9B2;
+    --green: #3FCE82; --green-pressed: #2FB56E; --green-container: #0F4F2A; --on-green: #06210F;
+    --price: #F65BC6; --price-pressed: #E23FB0; --price-container: #57133F;
+    --in: #3FCE82; --low: #FFB74D; --out: #FF8A80;
+    --shadow: 0 1px 3px rgba(0, 0, 0, .5);
 }
 
 * { box-sizing: border-box; }
@@ -94,6 +103,12 @@ img { max-width: 100%; }
 .hrow .card { flex: 0 0 160px; scroll-snap-align: start; }
 @media (min-width: 640px) { .hrow .card { flex-basis: 200px; } }
 
+.card-link { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.add-btn { margin-top: 8px; width: 100%; height: 38px; border: 0; border-radius: 10px; background: var(--price); color: #fff;
+  font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.add-btn:hover { background: var(--price-pressed); }
+.add-btn:disabled { background: var(--surface2); color: var(--muted); cursor: default; }
+.add-btn.added { background: var(--green); color: var(--on-green); }
 .card { display: flex; flex-direction: column; background: var(--surface); border-radius: 16px; padding: 8px;
   box-shadow: var(--shadow); transition: transform .12s, box-shadow .12s; min-width: 0; }
 .card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0, 0, 0, .14); }
@@ -202,3 +217,79 @@ img { max-width: 100%; }
 .err { background: var(--price-container); border-radius: 12px; padding: 10px 14px; margin: 12px 0; font-size: 14px; }
 .auth-alt { margin: 16px 0 0; text-align: center; color: var(--muted); }
 .auth-alt a { color: var(--green); font-weight: 600; }
+
+/* ---------- Нижняя панель (как в приложении) ---------- */
+.bottombar { display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: var(--surface);
+  border-top: 1px solid var(--surface2); box-shadow: 0 -2px 10px rgba(0, 0, 0, .06); padding-bottom: env(safe-area-inset-bottom); }
+.tab { flex: 1; position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 0;
+  color: var(--muted); font-size: 11px; font-weight: 500; -webkit-tap-highlight-color: transparent; }
+.tab .pill { width: 58px; height: 30px; border-radius: 15px; display: flex; align-items: center; justify-content: center; transition: background .15s; }
+.tab svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.tab.on { color: var(--green); font-weight: 600; }
+.tab.on .pill { background: var(--green-container); }
+.tab.on svg .f { fill: currentColor; }
+.tab.on svg.bold { stroke-width: 2.8; }
+.cart-badge { position: absolute; top: 4px; left: calc(50% + 6px); min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px;
+  background: var(--price); color: #fff; font-size: 11px; font-weight: 700; display: none; align-items: center; justify-content: center; }
+@media (max-width: 899px) {
+  .bottombar { display: flex; }
+  body { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
+  .nav { display: none; }
+  .footer { margin-bottom: 0; }
+}
+.toast { position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(20px);
+  background: var(--text); color: var(--bg); padding: 10px 18px; border-radius: 12px; font-size: 14px; opacity: 0; pointer-events: none;
+  transition: opacity .2s, transform .2s; z-index: 50; max-width: 90vw; text-align: center; }
+.toast.show { opacity: 1; transform: translateX(-50%); }
+@media (min-width: 900px) { .toast { bottom: 24px; } }
+
+/* ---------- Покупка на странице товара ---------- */
+.buybar { display: flex; align-items: center; gap: 12px; margin: 16px 0; }
+.stepper { display: inline-flex; align-items: center; background: var(--surface2); border-radius: 12px; }
+.stepper button { width: 40px; height: 40px; border: 0; background: transparent; color: var(--text); font-size: 20px; cursor: pointer; border-radius: 12px; }
+.stepper button:disabled { opacity: .35; cursor: default; }
+.stepper .qty { min-width: 28px; text-align: center; font-weight: 600; }
+.buy-sum { flex: 1; line-height: 1.2; }
+.buy-sum small { display: block; color: var(--muted); font-size: 12px; }
+.buy-sum b { font-size: 18px; }
+.buybar .add-btn { margin: 0; width: auto; padding: 0 22px; height: 44px; font-size: 15px; border-radius: 12px; }
+@media (max-width: 799px) {
+  .buybar { position: fixed; left: 0; right: 0; bottom: calc(66px + env(safe-area-inset-bottom)); z-index: 25; margin: 0;
+    padding: 10px 16px; background: var(--surface); border-top: 1px solid var(--surface2); }
+  .page.has-buybar { padding-bottom: 96px; }
+}
+
+/* ---------- Корзина ---------- */
+.citem { display: flex; gap: 12px; align-items: center; background: var(--surface); border-radius: 16px; padding: 10px; margin-bottom: 10px; box-shadow: var(--shadow); }
+.citem-img { position: relative; flex: 0 0 76px; height: 76px; border-radius: 12px; overflow: hidden; }
+.citem-img .ph-icon { font-size: 24px; }
+.citem-body { flex: 1; min-width: 0; }
+.citem-name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 14px; }
+.citem-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
+.citem .stepper button { width: 34px; height: 34px; }
+.citem-del { border: 0; background: transparent; color: var(--muted); font-size: 18px; cursor: pointer; padding: 6px; align-self: flex-start; }
+.cart-layout { display: grid; gap: 16px; }
+@media (min-width: 900px) { .cart-layout { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: start; } }
+.box { background: var(--surface); border-radius: 16px; padding: 16px; margin-bottom: 12px; box-shadow: var(--shadow); }
+.box h3 { font-size: 16px; margin-bottom: 10px; }
+.sum-row { display: flex; justify-content: space-between; padding: 4px 0; color: var(--muted); }
+.sum-row.total { color: var(--text); font-weight: 700; font-size: 18px; border-top: 1px solid var(--surface2); margin-top: 6px; padding-top: 10px; }
+.hint { color: var(--muted); font-size: 13px; margin-top: 6px; }
+.warn { background: var(--price-container); border-radius: 12px; padding: 10px 14px; margin: 10px 0; font-size: 14px; }
+.seg { display: flex; gap: 8px; margin: 6px 0 10px; }
+.seg label { flex: 1; text-align: center; padding: 10px; border-radius: 12px; background: var(--surface2); cursor: pointer; font-weight: 600; }
+.seg input { display: none; }
+.seg input:checked + span { color: var(--green); }
+.seg label:has(input:checked) { background: var(--green-container); color: var(--green); }
+.fld { display: block; margin: 10px 0; font-size: 13px; color: var(--muted); }
+.fld input, .fld textarea { display: block; width: 100%; margin-top: 4px; padding: 11px 14px; font: inherit; font-size: 15px; color: var(--text);
+  background: var(--bg); border: 1px solid var(--outline); border-radius: 12px; }
+.fld input:focus, .fld textarea:focus { outline: none; border-color: var(--green); }
+.fld.bad input, .fld.bad textarea { border-color: var(--out); }
+.fld .e { color: var(--out); font-size: 12px; margin-top: 3px; display: none; }
+.fld.bad .e { display: block; }
+.send-btns { display: grid; gap: 8px; margin-top: 12px; }
+.row-link { display: flex; justify-content: space-between; align-items: center; }
+.chips.themes .chip { border: 0; font: inherit; cursor: pointer; }
+.chips.themes .chip.on { background: var(--green-container); color: var(--green); font-weight: 600; }
+.role { display: inline-block; padding: 2px 10px; border-radius: 8px; font-size: 12px; font-weight: 600; background: var(--green-container); color: var(--green); }
