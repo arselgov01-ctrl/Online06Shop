@@ -271,11 +271,13 @@ fun HTML.homePage(categories: List<CategoryDto>, products: List<ProductDto>, vie
                     style = "background:${b.color};color:#fff"
                     div("banner-title") { +b.title }
                     div("banner-sub") { +b.subtitle }
+                    span("banner-arrow") { +"→" }
                 }
             }
         }
 
         div("sec") {
+            sectionHead("Популярные запросы")
             div("chips") {
                 Shop.POPULAR_SEARCHES.forEach { q ->
                     a(href = "/search?q=${enc(q)}", classes = "chip") { +q }
@@ -695,6 +697,15 @@ fun HTML.profilePage(viewer: Viewer?) =
                 button(type = ButtonType.button, classes = "chip") { attributes["data-theme-set"] = "system"; +"Как в системе" }
                 button(type = ButtonType.button, classes = "chip") { attributes["data-theme-set"] = "light"; +"Светлая" }
                 button(type = ButtonType.button, classes = "chip") { attributes["data-theme-set"] = "dark"; +"Тёмная" }
+            }
+        }
+
+        div("box") {
+            h3 { +"Данные в этом браузере" }
+            p("hint") { +"Корзина, избранное, имя, телефон и адрес хранятся только на этом устройстве. Их можно стереть." }
+            button(type = ButtonType.button, classes = "btn light") {
+                attributes["data-clear-all"] = "1"
+                +"Очистить данные"
             }
         }
 

@@ -375,18 +375,47 @@
     });
   }
 
-  // ---------- баннеры: автопрокрутка раз в 4,5 с ----------
+  // ---------- баннеры: точки и автопрокрутка раз в 4,5 с ----------
   var banners = document.querySelector('.banners');
-  if (banners && banners.children.length > 1 &&
-      !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+  if (banners && banners.children.length > 1) {
+    var dots = document.createElement('div');
+    dots.className = 'dots';
+    for (var d = 0; d < banners.children.length; d++) dots.appendChild(document.createElement('i'));
+    banners.parentNode.insertBefore(dots, banners.nextSibling);
     var index = 0, paused = false;
-    banners.addEventListener('pointerdown', function () { paused = true; });
-    banners.addEventListener('mouseenter', function () { paused = true; });
-    banners.addEventListener('mouseleave', function () { paused = false; });
-    setInterval(function () {
-      if (paused) return;
-      index = (index + 1) % banners.children.length;
-      banners.scrollTo({ left: banners.children[index].offsetLeft - banners.offsetLeft, behavior: 'smooth' });
-    }, 4500);
+    var mark = function (i) {
+      Array.prototype.forEach.call(dots.children, function (el, k) { el.classList.toggle('on', k === i); });
+    };
+    mark(0);
+    banners.addEventListener('scroll', function () {
+      var best = 0, bestDist = Infinity;
+      Array.prototype.forEach.call(banners.children, function (el, k) {
+        var dist = Math.abs(el.offsetLeft - banners.offsetLeft - banners.scrollLeft);
+        if (dist < bestDist) { bestDist = dist; best = k; }
+      });
+      index = best; mark(best);
+    });
+    if (!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+      banners.addEventListener('pointerdown', function () { paused = true; });
+      banners.addEventListener('mouseenter', function () { paused = true; });
+      banners.addEventListener('mouseleave', function () { paused = false; });
+      setInterval(function () {
+        if (paused) return;
+        var next = (index + 1) % banners.children.length;
+        banners.scrollTo({ left: banners.children[next].offsetLeft - banners.offsetLeft, behavior: 'smooth' });
+      }, 4500);
+    }
   }
+
+  // ---------- профиль: очистить данные браузера ----------
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('[data-clear-all]') : null;
+    if (!b) return;
+    if (!window.confirm('Удалить корзину, избранное и сохранённые данные на этом устройстве?')) return;
+    [CART_KEY, FAV_KEY, CUSTOMER_KEY].forEach(function (k) { try { localStorage.removeItem(k); } catch (err) { /* ничего */ } });
+    Cart.badge(); Fav.paint();
+    var f = document.getElementById('customer-form');
+    if (f) f.reset();
+    toast('Данные очищены');
+  });
 })();
