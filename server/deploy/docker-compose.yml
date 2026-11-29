@@ -7,6 +7,8 @@ services:
   db:
     image: postgres:16
     restart: unless-stopped
+    # Скромные настройки памяти для небольшого сервера (1 ГБ).
+    command: ["postgres", "-c", "shared_buffers=64MB", "-c", "max_connections=20"]
     environment:
       POSTGRES_DB: online06
       POSTGRES_USER: online06
@@ -33,7 +35,7 @@ services:
       DB_PASSWORD: ${DB_PASSWORD:?Задайте DB_PASSWORD в файле .env}
       ADMIN_USER: ${ADMIN_USER:-admin}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Задайте ADMIN_PASSWORD в файле .env}
-      JAVA_OPTS: -Xmx512m
+      JAVA_OPTS: -Xmx256m
 
   caddy:
     image: caddy:2

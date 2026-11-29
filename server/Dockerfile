@@ -5,7 +5,7 @@ FROM gradle:8-jdk21 AS build
 WORKDIR /src
 COPY build.gradle.kts settings.gradle.kts ./
 COPY src ./src
-RUN gradle installDist --no-daemon
+RUN gradle installDist --no-daemon -Dorg.gradle.jvmargs=-Xmx512m
 
 # --- Этап 2: запуск (только JRE, без инструментов сборки) -------------------
 FROM eclipse-temurin:21-jre

@@ -32,6 +32,17 @@ ufw allow 22 && ufw allow 80 && ufw allow 443 && ufw --force enable
 ```
 Открыты только вход по SSH и веб (80 и 443). Порты базы и сервера из интернета недоступны.
 
+### 2а. Файл подкачки (для серверов с 1 ГБ памяти)
+
+Сборка и запуск в 1 ГБ памяти идут впритык. Файл подкачки на диске страхует от падений
+(на сервере с 2 ГБ и больше этот шаг можно пропустить):
+```
+fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile
+echo '/swapfile none swap sw 0 0' >> /etc/fstab
+free -h
+```
+В выводе `free -h` в строке `Swap` должно быть около 2,0Gi.
+
 ### 3. Установите Docker
 
 ```
@@ -43,10 +54,10 @@ curl -fsSL https://get.docker.com | sh
 ### 4. Скачайте код
 
 ```
-git clone --branch stage1-server https://github.com/arselgov01-ctrl/Online06Shop.git
+git clone --branch site-stage1 https://github.com/arselgov01-ctrl/Online06Shop.git
 cd Online06Shop/server/deploy
 ```
-(Когда ветка будет влита в `main`, `--branch stage1-server` можно убрать.)
+(Когда ветка будет влита в `main`, `--branch site-stage1` можно убрать.)
 
 ### 5. Заполните настройки
 
