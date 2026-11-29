@@ -195,6 +195,7 @@
       freeFrom: parseInt(root.getAttribute('data-free-from'), 10),
       minOrder: parseInt(root.getAttribute('data-min-order'), 10),
       wa: root.getAttribute('data-wa'), tg: root.getAttribute('data-tg'), max: root.getAttribute('data-max'),
+      phone: root.getAttribute('data-phone'), phoneDisplay: root.getAttribute('data-phone-display'),
       warehouse: root.getAttribute('data-warehouse'), hours: root.getAttribute('data-hours')
     };
     var mode = 'courier';
@@ -233,13 +234,27 @@
       });
       var out = ['Новый заказ с сайта Онлайн 06', '',
         'Имя: ' + customer.name, 'Телефон: ' + customer.phone,
-        mode === 'courier' ? 'Получение: курьер, ' + customer.address : 'Получение: самовывоз (' + cfg.warehouse + ')',
+        mode === 'courier' ? 'Получение: курьер, ' + customer.address : 'Получение: самовывоз' + (cfg.warehouse ? ' (' + cfg.warehouse + ')' : ''),
         'Оплата: наличными при получении'];
       if (comment) out.push('Комментарий: ' + comment);
       out.push('', 'Товары:');
       out = out.concat(lines);
       out.push('', 'Товары: ' + rub(t.goods), 'Доставка: ' + (t.fee ? rub(t.fee) : 'бесплатно'), 'Итого: ' + rub(t.sum));
       return out.join('\n');
+    }
+
+    // Кнопки отправки показываются только для тех способов связи, что заданы в настройках сервера.
+    function sendButtons() {
+      var b = '';
+      if (cfg.wa) b += '<button type="button" class="btn wa" data-send="wa">Отправить в WhatsApp</button>';
+      if (cfg.tg) b += '<button type="button" class="btn tg" data-send="tg">Отправить в Telegram</button>';
+      if (cfg.max) b += '<button type="button" class="btn max" data-send="max">Отправить в Max</button>';
+      if (!b) {
+        return '<div class="warn">Приём заказов через сайт ещё не настроен.' +
+          (cfg.phone ? ' Позвоните нам, чтобы оформить заказ.' : '') + '</div>' +
+          (cfg.phone ? '<div class="send-btns"><a class="btn price" href="tel:' + esc(cfg.phone) + '">Позвонить ' + esc(cfg.phoneDisplay) + '</a></div>' : '');
+      }
+      return '<div class="send-btns">' + b + '</div>';
     }
 
     function validate() {
@@ -279,7 +294,7 @@
         '<label><input type="radio" name="mode" value="courier"' + (mode === 'courier' ? ' checked' : '') + '><span>Курьер</span></label>' +
         '<label><input type="radio" name="mode" value="pickup"' + (mode === 'pickup' ? ' checked' : '') + '><span>Самовывоз</span></label></div>' +
         (mode === 'courier' ? '<div class="hint">Доставим по Ингушетии. Стоимость: ' + rub(cfg.delivery) + '</div>' :
-          '<div class="hint">Адрес склада: ' + esc(cfg.warehouse) + '<br>Часы работы: ' + esc(cfg.hours) + '</div>') + '</div>' +
+          '<div class="hint">' + (cfg.warehouse ? 'Адрес склада: ' + esc(cfg.warehouse) : 'Адрес склада уточняйте у менеджера') + (cfg.hours ? '<br>Часы работы: ' + esc(cfg.hours) : '') + '</div>') + '</div>' +
         '<div class="box"><h3>Данные клиента</h3>' +
         '<label class="fld" data-f="name">Имя и фамилия<input name="name" value="' + esc(customer.name) + '" autocomplete="name"><div class="e"></div></label>' +
         '<label class="fld" data-f="phone">Телефон<input name="phone" type="tel" placeholder="+7 (___) ___-__-__" value="' + esc(customer.phone) + '" autocomplete="tel"><div class="e"></div></label>' +
@@ -289,9 +304,7 @@
         '<div class="box"><div class="sum-row"><span>Товары (' + Cart.count() + ')</span><span>' + rub(t.goods) + '</span></div>' +
         '<div class="sum-row"><span>Доставка</span><span>' + (t.fee ? rub(t.fee) : (mode === 'pickup' ? '—' : 'бесплатно')) + '</span></div>' +
         '<div class="sum-row total"><span>Итого</span><span>' + rub(t.sum) + '</span></div>' + hint + minWarn +
-        '<div class="send-btns"><button type="button" class="btn wa" data-send="wa">Отправить в WhatsApp</button>' +
-        '<button type="button" class="btn tg" data-send="tg">Отправить в Telegram</button>' +
-        '<button type="button" class="btn max" data-send="max">Отправить в Max</button></div>' +
+        sendButtons() +
         '<div class="hint">Заказ уходит менеджеру в мессенджер, он свяжется с вами для подтверждения.</div></div></div></div>';
     }
 

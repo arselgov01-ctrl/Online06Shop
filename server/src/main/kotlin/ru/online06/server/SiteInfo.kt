@@ -4,25 +4,64 @@ package ru.online06.server
  * Данные магазина для сайта. Значения совпадают с app/.../AppConfig.kt — пока они дублируются;
  * позже вынесем в настройки, которые админ меняет на сайте.
  */
+/**
+ * Контакты магазина берутся из настроек сервера (переменные окружения SHOP_*), а не из кода и не из git:
+ * репозиторий публичный, а на сайте не должно быть чужих или выдуманных номеров. Пока значение не задано,
+ * соответствующая кнопка или строка на сайте скрыта.
+ */
+class Contacts(private val env: Map<String, String?>) {
+    private fun get(key: String): String? = env[key]?.trim()?.takeIf { it.isNotEmpty() }
+
+    /** Телефон в виде +7XXXXXXXXXX или null. */
+    val phone: String? = get("SHOP_PHONE")?.let { normalizePhone(it) }
+    val phoneDisplay: String? = phone?.let { formatPhone(it) }
+    val phoneLink: String? = phone?.let { "tel:$it" }
+
+    /** Номер WhatsApp только из цифр (для ссылки wa.me) или null. */
+    val whatsappDigits: String? = get("SHOP_WHATSAPP")?.let { normalizePhone(it) }?.removePrefix("+")
+    val whatsappDisplay: String? = get("SHOP_WHATSAPP")?.let { normalizePhone(it) }?.let { formatPhone(it) }
+
+    val telegramUser: String? = get("SHOP_TELEGRAM")?.removePrefix("@")?.takeIf { Regex("^[A-Za-z0-9_]{4,32}$").matches(it) }
+    val maxUrl: String? = get("SHOP_MAX")?.takeIf { it.startsWith("https://") && !it.contains(" ") }
+    val email: String? = get("SHOP_EMAIL")?.takeIf { Regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$").matches(it) }
+    val address: String? = get("SHOP_ADDRESS")
+    val hours: String? = get("SHOP_HOURS")
+
+    val hasMessengers: Boolean get() = whatsappDigits != null || telegramUser != null || maxUrl != null
+    val hasAnyContact: Boolean get() = hasMessengers || phone != null
+
+    companion object {
+        /** Российский номер из любого привычного написания → +7XXXXXXXXXX, иначе null. */
+        fun normalizePhone(raw: String): String? {
+            val digits = raw.filter { it.isDigit() }
+            return when {
+                digits.length == 11 && (digits.startsWith("7") || digits.startsWith("8")) -> "+7" + digits.drop(1)
+                digits.length == 10 -> "+7$digits"
+                else -> null
+            }
+        }
+
+        /** +79626457474 → +7 (962) 645-74-74 */
+        fun formatPhone(normalized: String): String {
+            val d = normalized.removePrefix("+7")
+            if (d.length != 10) return normalized
+            return "+7 (${d.substring(0, 3)}) ${d.substring(3, 6)}-${d.substring(6, 8)}-${d.substring(8, 10)}"
+        }
+    }
+}
+
 object Shop {
     const val NAME = "Онлайн 06"
     const val TAGLINE = "Ходовые товары Ингушетии по честным ценам"
     const val REGION_BADGE = "Регион 06"
     const val REGION = "Республика Ингушетия (06)"
     const val SITE = "https://online06.ru"
-    const val PHONE = "+7 (8734) 55-06-06"
-    const val PHONE_LINK = "tel:+78734550606"
-    const val EMAIL = "zakaz@online06.ru"
-    const val WHATSAPP_NUMBER = "79289300606"
-    const val WHATSAPP_DISPLAY = "+7 (928) 930-06-06"
-    const val TELEGRAM_USER = "online06_manager"
-    const val MAX_URL = "https://max.ru/online06_manager"
-    const val ADDRESS = "г. Магас, ул. Строителей, 12 (склад-магазин)"
-    const val HOURS = "Пн–Сб: 09:00–19:00, Вс: 10:00–16:00"
     const val DELIVERY_CITIES = "Магас, Назрань, Карабулак"
     const val DELIVERY_PRICE = 199L
     const val FREE_DELIVERY_FROM = 5000L
     const val MIN_ORDER = 1000L
+
+    val contacts = Contacts(System.getenv())
 
     val POPULAR_SEARCHES = listOf(
         "шуруповёрт", "велосипед", "бассейн", "наушники",

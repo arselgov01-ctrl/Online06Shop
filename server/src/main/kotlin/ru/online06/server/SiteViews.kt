@@ -89,10 +89,12 @@ internal fun HTML.siteLayout(
                 }
                 div {
                     h3 { +"Контакты" }
-                    p { a(href = Shop.PHONE_LINK) { +Shop.PHONE } }
-                    p { a(href = "mailto:${Shop.EMAIL}") { +Shop.EMAIL } }
-                    p { +Shop.ADDRESS }
-                    p { +Shop.HOURS }
+                    val c = Shop.contacts
+                    if (c.phoneLink != null) p { a(href = c.phoneLink) { +(c.phoneDisplay ?: "") } }
+                    if (c.email != null) p { a(href = "mailto:${c.email}") { +c.email } }
+                    if (c.address != null) p { +c.address }
+                    if (c.hours != null) p { +c.hours }
+                    if (!c.hasAnyContact && c.address == null && c.hours == null && c.email == null) p { +"Контакты будут добавлены" }
                 }
                 div {
                     h3 { +"Доставка" }
@@ -233,6 +235,20 @@ private fun FlowContent.pageSearch(query: String = "", autofocus: Boolean = fals
             if (autofocus) attributes["autofocus"] = "autofocus"
         }
         button(type = ButtonType.submit) { +"Найти" }
+    }
+}
+
+/** Кнопки связи с магазином: показываются только те, что заданы в настройках сервера. */
+private fun FlowContent.contactButtons(whatsappText: String? = null) {
+    val c = Shop.contacts
+    div("contact-btns") {
+        c.whatsappDigits?.let { n ->
+            val href = if (whatsappText != null) "https://wa.me/$n?text=${enc(whatsappText)}" else "https://wa.me/$n"
+            a(href = href, classes = "btn wa") { +"WhatsApp" }
+        }
+        c.telegramUser?.let { a(href = "https://t.me/$it", classes = "btn tg") { +"Telegram" } }
+        c.maxUrl?.let { a(href = it, classes = "btn max") { +"Max" } }
+        c.phoneLink?.let { a(href = it, classes = "btn light") { +"Позвонить" } }
     }
 }
 
@@ -500,14 +516,11 @@ fun HTML.productPage(product: ProductDto, category: CategoryDto?, viewer: Viewer
                         }
                     }
                 }
-                div("contact-box") {
-                    p { +"Чтобы заказать или уточнить наличие, напишите менеджеру — ответим в рабочее время." }
-                    val text = "Здравствуйте! Интересует товар: ${product.name} (${formatRubles(product.price)}). ${Shop.SITE}/product/${product.id}"
-                    div("contact-btns") {
-                        a(href = "https://wa.me/${Shop.WHATSAPP_NUMBER}?text=${enc(text)}", classes = "btn wa") { +"WhatsApp" }
-                        a(href = "https://t.me/${Shop.TELEGRAM_USER}", classes = "btn tg") { +"Telegram" }
-                        a(href = Shop.MAX_URL, classes = "btn max") { +"Max" }
-                        a(href = Shop.PHONE_LINK, classes = "btn light") { +"Позвонить" }
+                if (Shop.contacts.hasAnyContact) {
+                    div("contact-box") {
+                        p { +"Чтобы заказать или уточнить наличие, напишите менеджеру — ответим в рабочее время." }
+                        val text = "Здравствуйте! Интересует товар: ${product.name} (${formatRubles(product.price)}). ${Shop.SITE}/product/${product.id}"
+                        contactButtons(text)
                     }
                 }
             }
@@ -525,13 +538,14 @@ fun HTML.contactsPage(viewer: Viewer? = null) =
         h1("page-title") { +"Контакты и доставка" }
         div("sec") {
             div("specs") {
-                listOf(
-                    "Телефон" to Shop.PHONE,
-                    "WhatsApp" to Shop.WHATSAPP_DISPLAY,
-                    "Telegram" to "@${Shop.TELEGRAM_USER}",
-                    "Почта" to Shop.EMAIL,
-                    "Адрес" to Shop.ADDRESS,
-                    "Режим работы" to Shop.HOURS,
+                val c = Shop.contacts
+                listOfNotNull(
+                    c.phoneDisplay?.let { "Телефон" to it },
+                    c.whatsappDisplay?.let { "WhatsApp" to it },
+                    c.telegramUser?.let { "Telegram" to "@$it" },
+                    c.email?.let { "Почта" to it },
+                    c.address?.let { "Адрес" to it },
+                    c.hours?.let { "Режим работы" to it },
                     "Доставка" to "${Shop.DELIVERY_CITIES}: ${formatRubles(Shop.DELIVERY_PRICE)}, от ${formatRubles(Shop.FREE_DELIVERY_FROM)} бесплатно",
                     "Минимальный заказ" to formatRubles(Shop.MIN_ORDER)
                 ).forEach { (k, v) ->
@@ -542,13 +556,10 @@ fun HTML.contactsPage(viewer: Viewer? = null) =
                 }
             }
         }
-        div("contact-box") {
-            p { +"Напишите менеджеру — подскажем по наличию и оформим заказ." }
-            div("contact-btns") {
-                a(href = "https://wa.me/${Shop.WHATSAPP_NUMBER}", classes = "btn wa") { +"WhatsApp" }
-                a(href = "https://t.me/${Shop.TELEGRAM_USER}", classes = "btn tg") { +"Telegram" }
-                a(href = Shop.MAX_URL, classes = "btn max") { +"Max" }
-                a(href = Shop.PHONE_LINK, classes = "btn light") { +"Позвонить" }
+        if (Shop.contacts.hasAnyContact) {
+            div("contact-box") {
+                p { +"Напишите менеджеру — подскажем по наличию и оформим заказ." }
+                contactButtons()
             }
         }
     }
@@ -646,11 +657,14 @@ fun HTML.cartPage(viewer: Viewer? = null) =
             attributes["data-delivery"] = Shop.DELIVERY_PRICE.toString()
             attributes["data-free-from"] = Shop.FREE_DELIVERY_FROM.toString()
             attributes["data-min-order"] = Shop.MIN_ORDER.toString()
-            attributes["data-wa"] = Shop.WHATSAPP_NUMBER
-            attributes["data-tg"] = "https://t.me/${Shop.TELEGRAM_USER}"
-            attributes["data-max"] = Shop.MAX_URL
-            attributes["data-warehouse"] = Shop.ADDRESS
-            attributes["data-hours"] = Shop.HOURS
+            val c = Shop.contacts
+            attributes["data-wa"] = c.whatsappDigits ?: ""
+            attributes["data-tg"] = c.telegramUser?.let { "https://t.me/$it" } ?: ""
+            attributes["data-max"] = c.maxUrl ?: ""
+            attributes["data-phone"] = c.phone ?: ""
+            attributes["data-phone-display"] = c.phoneDisplay ?: ""
+            attributes["data-warehouse"] = c.address ?: ""
+            attributes["data-hours"] = c.hours ?: ""
             div("hint") { +"Загружаем корзину…" }
         }
     }
@@ -727,14 +741,9 @@ fun HTML.profilePage(viewer: Viewer?) =
 
         div("box") {
             h3 { +"Контакты" }
-            p("hint") { +"Склад-магазин: ${Shop.ADDRESS}" }
-            p("hint") { +"Часы работы: ${Shop.HOURS}" }
-            div("contact-btns") {
-                a(href = "https://wa.me/${Shop.WHATSAPP_NUMBER}", classes = "btn wa") { +"WhatsApp" }
-                a(href = "https://t.me/${Shop.TELEGRAM_USER}", classes = "btn tg") { +"Telegram" }
-                a(href = Shop.MAX_URL, classes = "btn max") { +"Max" }
-                a(href = Shop.PHONE_LINK, classes = "btn light") { +"Позвонить" }
-            }
+            Shop.contacts.address?.let { p("hint") { +"Склад-магазин: $it" } }
+            Shop.contacts.hours?.let { p("hint") { +"Часы работы: $it" } }
+            if (Shop.contacts.hasAnyContact) contactButtons() else p("hint") { +"Контакты магазина будут добавлены." }
         }
     }
 

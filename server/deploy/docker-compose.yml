@@ -36,6 +36,14 @@ services:
       ADMIN_USER: ${ADMIN_USER:-admin}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Задайте ADMIN_PASSWORD в файле .env}
       JAVA_OPTS: -Xmx256m
+      # Контакты магазина для сайта. Пустые значения скрывают кнопки и строки на сайте.
+      SHOP_PHONE: ${SHOP_PHONE:-}
+      SHOP_WHATSAPP: ${SHOP_WHATSAPP:-}
+      SHOP_TELEGRAM: ${SHOP_TELEGRAM:-}
+      SHOP_MAX: ${SHOP_MAX:-}
+      SHOP_EMAIL: ${SHOP_EMAIL:-}
+      SHOP_ADDRESS: ${SHOP_ADDRESS:-}
+      SHOP_HOURS: ${SHOP_HOURS:-}
 
   caddy:
     image: caddy:2
