@@ -4,19 +4,18 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.ShoppingCart
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.annotation.StringRes
 import ru.online06.shop.R
 
 /**
- * Пять вкладок нижней панели.
+ * Четыре вкладки нижней панели. Поиск вкладкой не является: он открывается по нажатию на строку поиска
+ * на «Главной» и в «Каталоге» (см. [Routes.SEARCH]).
  *
  * route — тот же маршрут, что в [Routes], по нему определяется выбранная вкладка.
  * Иконки: «обведённая» — вкладка неактивна, «залитая» — активна (стиль Ozon).
@@ -29,13 +28,12 @@ enum class TopLevelDestination(
 ) {
     HOME(Routes.HOME, R.string.nav_home, Icons.Filled.Home, Icons.Outlined.Home),
     CATALOG(Routes.CATALOG, R.string.nav_catalog, Icons.Filled.GridView, Icons.Outlined.GridView),
-    SEARCH(Routes.SEARCH, R.string.nav_search, Icons.Filled.Search, Icons.Outlined.Search),
     CART(Routes.CART, R.string.nav_cart, Icons.Filled.ShoppingCart, Icons.Outlined.ShoppingCart),
     PROFILE(Routes.PROFILE, R.string.nav_profile, Icons.Filled.Person, Icons.Outlined.Person);
 
     companion object {
 
-        /** Является ли маршрут одной из пяти вкладок (для показа нижней панели). */
+        /** Является ли маршрут одной из четырёх вкладок (для показа нижней панели). */
         fun isTopLevel(route: String?): Boolean = entries.any { it.route == route }
 
         /** Вкладка по маршруту или null. */

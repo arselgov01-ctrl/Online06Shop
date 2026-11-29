@@ -44,7 +44,7 @@ fun Online06NavHost(
         // ------------------------------ Главная ------------------------------
         composable(Routes.HOME) {
             HomeScreen(
-                onOpenSearch = { query -> navController.navigateToTab(Routes.search(query)) },
+                onOpenSearch = { query -> navController.navigateToSearch(query) },
                 onOpenCategory = { slug -> navController.navigateToCategory(slug) },
                 onOpenProduct = { productId -> navController.navigateToProduct(productId) },
                 onOpenCatalog = { navController.navigateToTab(Routes.CATALOG) }
@@ -55,7 +55,7 @@ fun Online06NavHost(
         composable(Routes.CATALOG) {
             CatalogScreen(
                 onOpenCategory = { slug -> navController.navigateToCategory(slug) },
-                onOpenSearch = { query -> navController.navigateToTab(Routes.search(query)) }
+                onOpenSearch = { query -> navController.navigateToSearch(query) }
             )
         }
 
@@ -183,7 +183,7 @@ fun Online06NavHost(
  * не размазывалась по всем экранам.
  * ------------------------------------------------------------------- */
 
-/** Переход между пятью вкладками с сохранением состояния каждой. */
+/** Переход между четырьмя вкладками с сохранением состояния каждой. */
 fun NavHostController.navigateToTab(route: String) {
     navigate(route) {
         // Возврат к стартовой вкладке — стек вкладки, с которой ушли, сбрасывается.
@@ -191,6 +191,11 @@ fun NavHostController.navigateToTab(route: String) {
         launchSingleTop = true
         restoreState = true
     }
+}
+
+/** Поиск открывается поверх текущего экрана (это не вкладка); системная кнопка «назад» возвращает обратно. */
+fun NavHostController.navigateToSearch(query: String = "") {
+    navigate(Routes.search(query)) { launchSingleTop = true }
 }
 
 fun NavHostController.navigateToCategory(slug: String) {

@@ -13,7 +13,7 @@ import ru.online06.shop.ui.navigation.Online06App
  * Вся логика и вся навигация живут внутри Compose:
  *  - Online06App выбирает тему (светлая / тёмная / как в системе) и рисует Scaffold;
  *  - Online06NavHost переключает экраны;
- *  - нижняя панель показывает пять вкладок и счётчик корзины.
+ *  - нижняя панель показывает четыре вкладки и счётчик корзины.
  */
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {

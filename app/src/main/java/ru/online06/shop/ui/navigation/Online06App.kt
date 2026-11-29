@@ -34,7 +34,7 @@ val LocalAppSnackbar = staticCompositionLocalOf { SnackbarHostState() }
 
 /**
  * Корневой композабл приложения: тема → Scaffold с нижней панелью → NavHost.
- * Здесь же решается, показывать ли нижнюю панель (только на пяти вкладках).
+ * Здесь же решается, показывать ли нижнюю панель (на четырёх вкладках и на экране поиска, где ни одна вкладка не выбрана).
  */
 @Composable
 fun Online06App(viewModel: AppViewModel = hiltViewModel()) {
@@ -61,7 +61,7 @@ private fun Online06AppContent(cartCount: Int) {
 
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
-    val showBottomBar = TopLevelDestination.isTopLevel(currentRoute)
+    val showBottomBar = TopLevelDestination.isTopLevel(currentRoute) || currentRoute == Routes.SEARCH
 
     CompositionLocalProvider(LocalAppSnackbar provides snackbarHostState) {
         Scaffold(

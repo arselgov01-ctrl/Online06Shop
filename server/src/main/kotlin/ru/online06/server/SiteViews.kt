@@ -112,19 +112,17 @@ internal fun HTML.siteLayout(
 private const val ICON_HEART = """<svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>"""
 private const val ICON_HOME = """<svg viewBox="0 0 24 24"><path class="f" d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>"""
 private const val ICON_CATALOG = """<svg viewBox="0 0 24 24"><rect class="f" x="3" y="3" width="7" height="7" rx="1.5"/><rect class="f" x="14" y="3" width="7" height="7" rx="1.5"/><rect class="f" x="3" y="14" width="7" height="7" rx="1.5"/><rect class="f" x="14" y="14" width="7" height="7" rx="1.5"/></svg>"""
-private const val ICON_SEARCH = """<svg class="bold" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>"""
 private const val ICON_CART = """<svg viewBox="0 0 24 24"><path class="f" d="M6.4 7H20l-2 8H7.4z"/><path d="M3 4h2.2l2.2 11h10.4l2-8H6.4"/><circle cx="9" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg>"""
 private const val ICON_PROFILE = """<svg viewBox="0 0 24 24"><circle class="f" cx="12" cy="8" r="4"/><path class="f" d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z"/></svg>"""
 
 private data class Tab(val key: String, val href: String, val label: String, val icon: String)
 
-/** Нижняя панель как в приложении: пять вкладок, у «Корзины» бейдж с количеством. На телефоне видна, на компьютере скрыта. */
+/** Нижняя панель как в приложении: четыре вкладки, у «Корзины» бейдж с количеством. На телефоне видна, на компьютере скрыта. */
 private fun FlowContent.bottomBar(active: String) {
     nav("bottombar") {
         listOf(
             Tab("home", "/", "Главная", ICON_HOME),
             Tab("catalog", "/catalog", "Каталог", ICON_CATALOG),
-            Tab("search", "/search", "Поиск", ICON_SEARCH),
             Tab("cart", "/cart", "Корзина", ICON_CART),
             Tab("profile", "/profile", "Профиль", ICON_PROFILE)
         ).forEach { tab ->
@@ -386,7 +384,7 @@ fun HTML.searchPage(query: String, results: List<ProductDto>, viewer: Viewer? = 
     siteLayout(
         pageTitle = if (query.isBlank()) "Поиск" else "Поиск: $query",
         description = "Поиск по каталогу ${Shop.NAME}",
-        active = "search",
+        active = "",
         query = query,
         viewer = viewer
     ) {

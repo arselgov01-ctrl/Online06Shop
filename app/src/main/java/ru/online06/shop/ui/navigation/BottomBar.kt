@@ -16,7 +16,7 @@ import ru.online06.shop.ui.theme.Online06Theme
 import ru.online06.shop.ui.theme.extended
 
 /**
- * Нижняя панель из пяти вкладок.
+ * Нижняя панель из четырёх вкладок.
  *
  * На вкладке «Корзина» показывается бейдж с количеством единиц товара
  * (передаётся из AppViewModel → Room, обновляется сам).
