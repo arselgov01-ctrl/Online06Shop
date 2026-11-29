@@ -44,7 +44,9 @@ internal fun HTML.siteLayout(
                         span("logo-tag") { +Shop.TAGLINE }
                     }
                 }
-                form(action = "/search", method = FormMethod.get, classes = "search") {
+                span("region-badge") { +Shop.REGION_BADGE }
+                // Поиск в шапке только на компьютере; на телефоне он стоит на страницах «Главная», «Каталог» и «Поиск», как в приложении.
+                form(action = "/search", method = FormMethod.get, classes = "search header-search") {
                     input(type = InputType.search, name = "q") {
                         placeholder = "Искать в ${Shop.NAME}"
                         value = query
@@ -223,6 +225,19 @@ private fun FlowContent.productGrid(products: List<ProductDto>) {
     div("grid") { products.forEach { productCard(it) } }
 }
 
+/** Поле поиска внутри страницы (только на телефоне), как на главной и в каталоге приложения. */
+private fun FlowContent.pageSearch(query: String = "", autofocus: Boolean = false) {
+    form(action = "/search", method = FormMethod.get, classes = "search page-search") {
+        input(type = InputType.search, name = "q") {
+            placeholder = "Искать в ${Shop.NAME}"
+            value = query
+            attributes["aria-label"] = "Поиск по каталогу"
+            if (autofocus) attributes["autofocus"] = "autofocus"
+        }
+        button(type = ButtonType.submit) { +"Найти" }
+    }
+}
+
 private fun FlowContent.sectionHead(title: String, linkText: String? = null, linkHref: String? = null) {
     div("sec-head") {
         h2 { +title }
@@ -265,6 +280,7 @@ fun HTML.homePage(categories: List<CategoryDto>, products: List<ProductDto>, vie
         active = "home",
         viewer = viewer
     ) {
+        pageSearch()
         div("banners") {
             BANNERS.forEach { b ->
                 a(href = "/category/${b.categorySlug}", classes = "banner") {
@@ -311,6 +327,7 @@ fun HTML.catalogPage(categories: List<CategoryDto>, products: List<ProductDto>, 
         active = "catalog",
         viewer = viewer
     ) {
+        pageSearch()
         h1("page-title") { +"Каталог" }
         div("page-sub") { +pluralProducts(products.size) }
         div("sec") {
@@ -373,6 +390,7 @@ fun HTML.searchPage(query: String, results: List<ProductDto>, viewer: Viewer? = 
         query = query,
         viewer = viewer
     ) {
+        pageSearch(query, autofocus = query.isBlank())
         h1("page-title") { +"Поиск" }
         when {
             query.isBlank() -> {

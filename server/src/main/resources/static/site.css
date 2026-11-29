@@ -313,3 +313,17 @@ img { max-width: 100%; }
 .row-btn .grow { flex: 1; }
 .row-btn .grow b { display: block; }
 .row-btn .grow small { color: var(--muted); }
+
+/* ---------- Поиск: в шапке на компьютере, внутри страницы на телефоне (как в приложении) ---------- */
+.region-badge { display: none; padding: 4px 10px; border-radius: 10px; background: var(--price-container); color: var(--price);
+  font-size: 12px; font-weight: 600; white-space: nowrap; }
+.page-search { display: none; }
+.page-search input { padding-left: 44px; background-repeat: no-repeat; background-position: 14px center; background-size: 20px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236A7078' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6.5'/%3E%3Cpath d='M16 16l4.5 4.5'/%3E%3C/svg%3E"); }
+@media (max-width: 899px) {
+  .header .header-search { display: none; }
+  .region-badge { display: inline-block; }
+  .page-search { display: flex; margin-bottom: 14px; }
+  .page-search button { display: none; }
+  .header-in { flex-wrap: nowrap; justify-content: space-between; }
+}
