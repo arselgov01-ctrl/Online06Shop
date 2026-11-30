@@ -62,42 +62,50 @@ object Validation {
     val SLUG = Regex("^[a-z0-9_-]{1,64}$")
 
     const val MAX_PRICE = 100_000_000L
-    const val MAX_IMAGES = 10
-    const val MAX_SPECS = 50
+    const val MAX_IMAGES = 20
+    const val MAX_SPECS = 300
+    const val MAX_SPEC_TEXT = 400
 
-    /** Строки вида «Ключ: значение» → словарь характеристик. Порядок строк сохраняется. */
+    /**
+     * Характеристики в свободной форме, ошибок нет. Строка «Название: значение» делится по первому
+     * двоеточию; любая другая строка (заголовок, пояснение, «Камеры (Leica):») сохраняется как есть
+     * — без значения. Значки списка в начале строки («•», «-», «*») убираются. Порядок строк сохраняется.
+     */
     fun parseSpecs(text: String): Pair<Map<String, String>, List<String>> {
         val specs = LinkedHashMap<String, String>()
-        val errors = ArrayList<String>()
-        text.lines().map { it.trim() }.filter { it.isNotEmpty() }.forEach { line ->
+        for (raw in text.lines()) {
+            val line = raw.trim().trimStart('•', '-', '–', '—', '*', '·', '▪', '●').trim()
+            if (line.isEmpty()) continue
             val colon = line.indexOf(':')
-            if (colon <= 0) {
-                errors.add("Характеристика «$line» должна быть в формате «Название: значение».")
+            val key: String
+            val value: String
+            if (colon > 0 && colon < line.length - 1 && line.substring(colon + 1).isNotBlank()) {
+                key = line.substring(0, colon).trim().take(MAX_SPEC_TEXT)
+                value = line.substring(colon + 1).trim().take(MAX_SPEC_TEXT * 5)
             } else {
-                val key = line.substring(0, colon).trim()
-                val value = line.substring(colon + 1).trim()
-                if (key.isEmpty() || value.isEmpty()) {
-                    errors.add("Характеристика «$line» должна быть в формате «Название: значение».")
-                } else if (key.length > 200 || value.length > 200) {
-                    errors.add("Характеристика «${line.take(40)}…» слишком длинная (не больше 200 знаков в части).")
-                } else {
-                    specs[key] = value
-                }
+                key = line.trimEnd(':').trim().take(MAX_SPEC_TEXT * 5)
+                value = ""
             }
+            if (key.isEmpty()) continue
+            // Одинаковые названия не затирают друг друга: добавляем пробел в конец ключа.
+            var unique = key
+            while (specs.containsKey(unique)) unique += " "
+            if (specs.size < MAX_SPECS) specs[unique] = value
         }
-        if (specs.size > MAX_SPECS) errors.add("Характеристик не больше $MAX_SPECS.")
-        return specs to errors
+        return specs to emptyList()
     }
 
-    /** Ссылки на картинки, по одной в строке. Разрешены только http(s). */
+    /** Картинки, по одной в строке: загруженные на сайт («/uploads/…») или ссылки http(s). */
     fun parseImages(text: String): Pair<List<String>, List<String>> {
         val urls = text.lines().map { it.trim() }.filter { it.isNotEmpty() }
         val errors = ArrayList<String>()
         if (urls.size > MAX_IMAGES) errors.add("Картинок не больше $MAX_IMAGES.")
         for (url in urls) {
             val lower = url.lowercase()
-            if (!(lower.startsWith("https://") || lower.startsWith("http://")) || url.length > 500 || url.any { it.isWhitespace() }) {
-                errors.add("Некорректная ссылка на картинку: «${url.take(60)}». Нужна ссылка вида https://…")
+            val external = (lower.startsWith("https://") || lower.startsWith("http://")) &&
+                url.length <= 500 && url.none { it.isWhitespace() }
+            if (!external && !UploadStore.isUploadPath(url)) {
+                errors.add("Некорректная ссылка на картинку: «${url.take(60)}». Загрузите файл кнопкой или вставьте ссылку вида https://…")
             }
         }
         return urls to errors

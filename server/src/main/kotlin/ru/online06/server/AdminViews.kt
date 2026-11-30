@@ -156,16 +156,37 @@ fun HTML.productFormPage(form: ProductForm, categories: List<CategoryDto>, error
                     +form.description
                 }
             }
-            field("Характеристики", "По одной в строке: «Название: значение». Например: Напряжение: 18 В") {
-                textArea(rows = "6") {
+            field("Характеристики", "Пишите как удобно, по одной в строке. «Название: значение» покажется двумя столбцами, любая другая строка — одной.") {
+                textArea(rows = "8") {
                     name = "specs"
                     +form.specs
                 }
             }
-            field("Картинки", "Ссылки https://…, по одной в строке. Первая — главная.") {
-                textArea(rows = "4") {
-                    name = "images"
-                    +form.images
+            field("Картинки", "Первая — главная. Можно загрузить сразу несколько фото; «★» делает фото главным.") {
+                div("uploader") {
+                    id = "uploader"
+                    div("thumbs") { id = "thumbs" }
+                    label("btn") {
+                        attributes["for"] = "pick"
+                        +"+ Добавить фото"
+                    }
+                    input(type = InputType.file) {
+                        id = "pick"
+                        attributes["accept"] = "image/*"
+                        attributes["multiple"] = "multiple"
+                        attributes["hidden"] = "hidden"
+                    }
+                    div("hint") { id = "upmsg" }
+                    a(href = "#", classes = "hint") {
+                        attributes["onclick"] = "var t=document.getElementById('images');t.style.display=t.style.display==='none'?'':'none';return false;"
+                        +"Вставить ссылку на картинку вручную"
+                    }
+                    textArea(rows = "4") {
+                        id = "images"
+                        name = "images"
+                        attributes["style"] = "display:none"
+                        +form.images
+                    }
                 }
             }
             div("buttons") {
@@ -173,6 +194,7 @@ fun HTML.productFormPage(form: ProductForm, categories: List<CategoryDto>, error
                 a(href = "/admin/products", classes = "btn") { +"Отмена" }
             }
         }
+        script { unsafe { raw(UPLOADER_JS) } }
     }
 
 // ---------------------------------------------------------------- категории
@@ -243,3 +265,76 @@ fun HTML.categoriesPage(
         }
     }
 }
+
+
+/** Загрузка фото в форме товара: уменьшает снимок в браузере, отправляет на сервер, показывает превью. */
+private val UPLOADER_JS = """
+(function () {
+  var area = document.getElementById('images');
+  var thumbs = document.getElementById('thumbs');
+  var pick = document.getElementById('pick');
+  var msg = document.getElementById('upmsg');
+  if (!area || !thumbs || !pick) return;
+  function list() { return area.value.split('\n').map(function (x) { return x.trim(); }).filter(Boolean); }
+  function save(a) { area.value = a.join('\n'); draw(); }
+  function draw() {
+    var a = list();
+    thumbs.innerHTML = '';
+    a.forEach(function (url, i) {
+      var box = document.createElement('div'); box.className = 'thumb';
+      var img = document.createElement('img'); img.src = url; img.alt = '';
+      var bar = document.createElement('div'); bar.className = 'thumb-bar';
+      if (i > 0) {
+        var star = document.createElement('button'); star.type = 'button'; star.textContent = '★'; star.title = 'Сделать главной';
+        star.onclick = function () { var b = list(); var x = b.splice(i, 1)[0]; b.unshift(x); save(b); };
+        bar.appendChild(star);
+      } else {
+        var main = document.createElement('span'); main.textContent = 'главная'; bar.appendChild(main);
+      }
+      var del = document.createElement('button'); del.type = 'button'; del.textContent = '×'; del.title = 'Убрать';
+      del.onclick = function () { var b = list(); b.splice(i, 1); save(b); };
+      bar.appendChild(del);
+      box.appendChild(img); box.appendChild(bar); thumbs.appendChild(box);
+    });
+  }
+  function shrink(file) {
+    if (file.type === 'image/gif' || !window.createImageBitmap) return Promise.resolve(file);
+    return createImageBitmap(file).then(function (bmp) {
+      var k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+      var c = document.createElement('canvas');
+      c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+      var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+      g.drawImage(bmp, 0, 0, c.width, c.height);
+      return new Promise(function (res) { c.toBlob(function (b) { res(b || file); }, 'image/jpeg', 0.85); });
+    }).catch(function () { return file; });
+  }
+  function upload(file) {
+    return shrink(file).then(function (blob) {
+      return fetch('/admin/upload', { method: 'POST', body: blob, credentials: 'same-origin' });
+    }).then(function (r) {
+      return r.text().then(function (t) {
+        if (!r.ok) throw new Error(t || 'Не удалось загрузить');
+        return JSON.parse(t).url;
+      });
+    });
+  }
+  pick.onchange = function () {
+    var files = Array.prototype.slice.call(pick.files || []);
+    pick.value = '';
+    if (!files.length) return;
+    var done = 0, errors = [];
+    msg.textContent = 'Загружаю: 0 из ' + files.length + '…';
+    files.reduce(function (p, f) {
+      return p.then(function () {
+        return upload(f).then(function (url) { var b = list(); b.push(url); save(b); })
+          .catch(function (e) { errors.push(f.name + ': ' + e.message); })
+          .then(function () { done++; msg.textContent = 'Загружаю: ' + done + ' из ' + files.length + '…'; });
+      });
+    }, Promise.resolve()).then(function () {
+      msg.textContent = errors.length ? errors.join('; ') : 'Готово. Не забудьте нажать «Сохранить».';
+    });
+  };
+  area.addEventListener('input', draw);
+  draw();
+})();
+""".trimIndent()

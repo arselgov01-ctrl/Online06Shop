@@ -27,6 +27,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    volumes:
+      - uploads:/data/uploads
     environment:
       HOST: 0.0.0.0
       PORT: "8080"
@@ -36,6 +38,7 @@ services:
       ADMIN_USER: ${ADMIN_USER:-admin}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Задайте ADMIN_PASSWORD в файле .env}
       JAVA_OPTS: -Xmx256m
+      UPLOAD_DIR: /data/uploads
       # Контакты магазина для сайта. Пустые значения скрывают кнопки и строки на сайте.
       SHOP_PHONE: ${SHOP_PHONE:-}
       SHOP_WHATSAPP: ${SHOP_WHATSAPP:-}
@@ -61,6 +64,7 @@ services:
       - caddy_config:/config
 
 volumes:
+  uploads:
   pgdata:
   caddy_data:
   caddy_config:

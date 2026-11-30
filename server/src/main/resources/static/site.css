@@ -183,6 +183,7 @@ img { max-width: 100%; }
 .spec:last-child { border-bottom: 0; }
 .spec span:first-child { color: var(--muted); flex: 0 0 42%; }
 .spec span:last-child { text-align: right; }
+.spec.solo span:first-child { color: var(--text); font-weight: 600; flex: 1 1 auto; }
 .contact-box { margin-top: 20px; padding: 16px; border-radius: 16px; background: var(--surface); }
 .contact-box p { margin: 0 0 12px; color: var(--muted); }
 .contact-btns { display: flex; flex-wrap: wrap; gap: 8px; }

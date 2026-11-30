@@ -508,9 +508,13 @@ fun HTML.productPage(product: ProductDto, category: CategoryDto?, viewer: Viewer
                         h3 { +"Характеристики" }
                         div("specs") {
                             product.specs.forEach { (k, v) ->
-                                div("spec") {
-                                    span { +k }
-                                    span { +v }
+                                if (v.isBlank()) {
+                                    div("spec solo") { span { +k.trim() } }
+                                } else {
+                                    div("spec") {
+                                        span { +k.trim() }
+                                        span { +v }
+                                    }
                                 }
                             }
                         }

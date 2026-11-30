@@ -1,6 +1,8 @@
 package ru.online06.server
 
 import io.ktor.http.ContentType
+import io.ktor.http.HttpStatusCode
+import io.ktor.server.response.respondBytes
 import io.ktor.server.response.header
 import io.ktor.server.response.respond
 import io.ktor.server.response.respondText
@@ -8,7 +10,7 @@ import io.ktor.server.routing.Route
 import io.ktor.server.routing.get
 
 /** Публичная часть: то, что видят приложение и сайт. Здесь нет ничего, требующего пароля. */
-fun Route.publicRoutes(store: CatalogStore) {
+fun Route.publicRoutes(store: CatalogStore, uploads: UploadStore) {
 
     // Проверка «сервер жив» — для мониторинга и nginx.
     get("/api/health") {
@@ -24,7 +26,29 @@ fun Route.publicRoutes(store: CatalogStore) {
      */
     get("/api/catalog") {
         call.response.header("Cache-Control", "no-cache")
-        call.respond(store.catalog())
+        // Загруженные на сайт картинки хранятся как «/uploads/…»; приложению нужен полный адрес.
+        val proto = call.request.headers["X-Forwarded-Proto"]?.substringBefore(',')?.trim()
+            ?.takeIf { it == "https" || it == "http" } ?: "http"
+        val host = call.request.headers["Host"].orEmpty()
+        val origin = "$proto://$host"
+        val catalog = store.catalog()
+        call.respond(
+            catalog.copy(products = catalog.products.map { p ->
+                p.copy(images = p.images.map { UploadStore.absolute(it, origin) })
+            })
+        )
+    }
+
+    // Картинки товаров, загруженные в админке. Имена случайные и не меняются — кэшируем надолго.
+    get("/uploads/{name}") {
+        val file = uploads.file(call.parameters["name"].orEmpty())
+        if (file == null) {
+            call.respondText("Не найдено", status = HttpStatusCode.NotFound)
+        } else {
+            call.response.header("Cache-Control", "public, max-age=31536000, immutable")
+            call.response.header("X-Content-Type-Options", "nosniff")
+            call.respondBytes(file.readBytes(), ContentType.parse(UploadStore.contentType(file.name)))
+        }
     }
 
     // Стили админки лежат в коде, чтобы сервер запускался одним файлом.
@@ -94,6 +118,12 @@ input[type=text], input[type=number], select, textarea { width: 100%; padding: 9
   color: var(--text); background: var(--bg); border: 1px solid var(--outline); border-radius: 10px; }
 input:focus, select:focus, textarea:focus { outline: 2px solid var(--green); border-color: var(--green); }
 .buttons { display: flex; gap: 10px; margin-top: 8px; }
+.thumbs { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
+.thumb { width: 110px; border: 1px solid var(--outline); border-radius: 12px; overflow: hidden; background: var(--bg); }
+.thumb img { display: block; width: 110px; height: 110px; object-fit: cover; }
+.thumb-bar { display: flex; justify-content: space-between; align-items: center; padding: 3px 6px; font-size: 12px; color: var(--muted); }
+.thumb-bar button { border: 0; background: transparent; color: var(--text); font-size: 18px; line-height: 1; cursor: pointer; padding: 2px 6px; }
+.uploader a.hint { display: inline-block; margin: 8px 0; }
 @media (max-width: 700px) {
   .grid th:nth-child(1), .grid td:nth-child(1), .grid th:nth-child(5), .grid td:nth-child(5),
   .grid th:nth-child(6), .grid td:nth-child(6) { display: none; }

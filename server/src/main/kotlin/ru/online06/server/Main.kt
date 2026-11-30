@@ -34,13 +34,19 @@ fun main() {
     }
     println("==============================================================")
 
+    val uploads = UploadStore(java.io.File(System.getenv("UPLOAD_DIR")?.takeIf { it.isNotBlank() } ?: "./data/uploads"))
+
     embeddedServer(Netty, port = config.port, host = config.host) {
-        module(store, users)
+        module(store, users, uploads)
     }.start(wait = true)
 }
 
 /** Сборка приложения Ktor: плагины и маршруты. Вынесено отдельно, чтобы можно было тестировать. */
-fun Application.module(store: CatalogStore, users: UserStore) {
+fun Application.module(
+    store: CatalogStore,
+    users: UserStore,
+    uploads: UploadStore = UploadStore(java.io.File("./data/uploads"))
+) {
     install(ContentNegotiation) {
         json(AppJson)
     }
@@ -53,10 +59,10 @@ fun Application.module(store: CatalogStore, users: UserStore) {
     }
 
     routing {
-        publicRoutes(store)
+        publicRoutes(store, uploads)
         authRoutes(users)
         siteRoutes(store, users)
-        adminRoutes(store, users)
+        adminRoutes(store, users, uploads)
     }
 }
 

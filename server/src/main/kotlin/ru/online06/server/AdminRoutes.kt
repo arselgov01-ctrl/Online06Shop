@@ -4,6 +4,9 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.ApplicationCallPipeline
 import io.ktor.server.application.call
 import io.ktor.server.html.respondHtml
+import io.ktor.http.ContentType
+import io.ktor.server.request.contentLength
+import io.ktor.server.request.receive
 import io.ktor.server.request.receiveParameters
 import io.ktor.server.request.uri
 import io.ktor.server.response.respondRedirect
@@ -19,7 +22,7 @@ import java.net.URLEncoder
  * Админка: /admin/... Доступ только у вошедшего аккаунта с ролью администратора (вход на /login).
  * Вход безопасен только поверх HTTPS — на боевом сервере HTTPS обязателен (см. server/README.md).
  */
-fun Route.adminRoutes(store: CatalogStore, users: UserStore) {
+fun Route.adminRoutes(store: CatalogStore, users: UserStore, uploads: UploadStore) {
     route("/admin") {
         // Все страницы /admin доступны только вошедшему администратору (роль проверяется на сервере).
         intercept(ApplicationCallPipeline.Plugins) {
@@ -37,6 +40,31 @@ fun Route.adminRoutes(store: CatalogStore, users: UserStore) {
         }
 
         get { call.respondRedirect("/admin/products") }
+
+        // ------------------------------------------------------------ картинки
+
+        // Загрузка одной картинки: тело запроса — сами байты файла. Ответ: {"url":"/uploads/…"}.
+        post("/upload") {
+            if (!call.isSameOrigin()) {
+                call.respondText("Запрос с чужого сайта отклонён.", status = HttpStatusCode.Forbidden)
+                return@post
+            }
+            val declared = call.request.contentLength() ?: 0L
+            if (declared > UploadStore.MAX_BYTES) {
+                call.respondText("Файл слишком большой (не больше 15 МБ).", status = HttpStatusCode.PayloadTooLarge)
+                return@post
+            }
+            val bytes = call.receive<ByteArray>()
+            val url = uploads.save(bytes)
+            if (url == null) {
+                call.respondText(
+                    "Это не картинка (нужны JPG, PNG, WebP или GIF, до 15 МБ).",
+                    status = HttpStatusCode.BadRequest
+                )
+            } else {
+                call.respondText("{\"url\":\"$url\"}", ContentType.Application.Json)
+            }
+        }
 
         // ------------------------------------------------------------ товары
 
