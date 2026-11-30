@@ -102,7 +102,7 @@ object AppConfig {
      *         (как раньше, сервер не нужен);
      * true  — каталог загружается с сервера по адресу API_BASE_URL.
      */
-    const val USE_REMOTE_DATA = false
+    const val USE_REMOTE_DATA = true
 
     /**
      * Адрес сервера. Обязательно со слэшем в конце.
@@ -110,7 +110,7 @@ object AppConfig {
      *    (10.0.2.2 — «компьютер» для эмулятора). HTTP разрешён только в debug-сборке.
      *  - https://ваш-домен/ — боевой сервер. В релизной сборке разрешён только HTTPS.
      */
-    const val API_BASE_URL = "http://10.0.2.2:8080/"
+    const val API_BASE_URL = "https://online06.ru/"
 
     /** true — писать HTTP-запросы в Logcat. Только для отладки: в логе будут телефоны и адреса клиентов. */
     const val API_DEBUG_LOGGING = false
