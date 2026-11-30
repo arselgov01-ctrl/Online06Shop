@@ -27,16 +27,22 @@ object AppConfig {
     // Контакты менеджера (через них уходит заказ)
     // ------------------------------------------------------------------
     /** Телефон менеджера WhatsApp: только реальные цифры используются в https://wa.me/ */
-    const val MANAGER_WHATSAPP_PHONE = "+7 (928) 930-06-06"
+    const val MANAGER_WHATSAPP_PHONE = "+7 (962) 645-74-74"
 
     /** Username менеджера в Telegram без «@». */
-    const val MANAGER_TELEGRAM_USERNAME = "online06_manager"
+    const val MANAGER_TELEGRAM_USERNAME = ""
+
+    /**
+     * Номер менеджера для Telegram и Max (+7 (962) 645-74-74). Если username Telegram или ссылка Max
+     * ниже пусты, чат открывается по этому номеру. Для надёжности лучше указать username/ссылку.
+     */
+    const val MANAGER_MESSENGER_PHONE = "+7 (962) 645-74-74"
 
     /** Ссылка на чат в Max (мессенджер VK). */
-    const val MANAGER_MAX_URL = "https://max.ru/online06_manager"
+    const val MANAGER_MAX_URL = ""
 
     /** Общий телефон магазина (профиль → «Контакты»). */
-    const val SHOP_PHONE = "+7 (8734) 55-06-06"
+    const val SHOP_PHONE = "+7 (962) 645-74-74"
 
     /** Почта магазина. */
     const val SHOP_EMAIL = "zakaz@online06.ru"

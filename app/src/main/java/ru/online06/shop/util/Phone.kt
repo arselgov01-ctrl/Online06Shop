@@ -12,19 +12,36 @@ object PhoneMask {
     const val WHATSAPP_API_COUNTRY_CODE = "7"
 
     /**
-     * Оставляет только цифры и приводит к формату 7XXXXXXXXXX:
-     * «8 928 930 06 06» → «79289300606», «9289300606» → «79289300606».
+     * Десять цифр номера без кода страны («9289300606»).
+     *
+     * Главное правило: если в тексте уже есть «+» (так выглядит поле после маски),
+     * первая цифра — это код страны, и её отбрасываем. Иначе при вводе десятой цифры
+     * в «+7 (928) 930-06-0» код страны принимался за часть номера и добавлялась лишняя «7».
+     * Без «+» (вставка из буфера, ручной ввод) ведущие «7» или «8» отбрасываются,
+     * только если цифр больше десяти или номер ещё неполный.
      */
-    fun digits(raw: String): String {
+    private fun national(raw: String): String {
         val only = raw.filter { it.isDigit() }
-        return when {
-            only.isEmpty() -> ""
-            // Пользователь начал с «8» (как пишут по привычке) — подставляем «7» сразу.
-            only == "8" -> WHATSAPP_API_COUNTRY_CODE
-            only.length == 10 -> WHATSAPP_API_COUNTRY_CODE + only
-            only.length == 11 && only.startsWith("8") -> WHATSAPP_API_COUNTRY_CODE + only.drop(1)
+        if (only.isEmpty()) return ""
+        val hasPlus = raw.trimStart().startsWith("+")
+        val result = when {
+            hasPlus -> only.drop(1)
+            only.length >= 11 && (only.startsWith("7") || only.startsWith("8")) -> only.drop(1)
+            only.length == 10 -> only
+            only.length < 10 && (only.startsWith("7") || only.startsWith("8")) -> only.drop(1)
             else -> only
         }
+        return result.take(10)
+    }
+
+    /**
+     * Приводит ввод к формату 7XXXXXXXXXX:
+     * «8 928 930 06 06» → «79289300606», «9289300606» → «79289300606»,
+     * «+7 (928) 930-06-0» → «7928930060».
+     */
+    fun digits(raw: String): String {
+        if (raw.none { it.isDigit() }) return ""
+        return WHATSAPP_API_COUNTRY_CODE + national(raw)
     }
 
     /** Готовая маска по «сырому» вводу. Показывается в поле телефона. */
@@ -35,8 +52,10 @@ object PhoneMask {
         val rest = digits.drop(1) // убираем «7», он уже в префиксе
         val builder = StringBuilder("+7")
 
+        // Закрывающую скобку ставим, только когда есть следующие цифры: иначе её нельзя стереть
+        // (поле тут же возвращало бы «)» обратно).
         if (rest.isNotEmpty()) builder.append(" (").append(rest.take(3))
-        if (rest.length >= 3) builder.append(")")
+        if (rest.length > 3) builder.append(")")
         if (rest.length > 3) builder.append(" ").append(rest.drop(3).take(3))
         if (rest.length > 6) builder.append("-").append(rest.drop(6).take(2))
         if (rest.length > 8) builder.append("-").append(rest.drop(8).take(2))

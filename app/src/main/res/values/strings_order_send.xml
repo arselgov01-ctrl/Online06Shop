@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Тексты экрана «Заказ оформлен» после автоматической отправки заказа менеджеру. -->
+<resources>
+    <string name="order_success_subtitle_sent">Заказ отправлен менеджеру в мессенджер. Если чат не открылся — нажмите кнопку ниже</string>
+    <string name="order_send_again">Отправить менеджеру ещё раз</string>
+</resources>

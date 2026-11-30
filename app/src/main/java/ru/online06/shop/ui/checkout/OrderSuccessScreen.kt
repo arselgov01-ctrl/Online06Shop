@@ -21,10 +21,15 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -39,6 +44,10 @@ import ru.online06.shop.ui.components.EmptyState
 import ru.online06.shop.ui.components.ErrorState
 import ru.online06.shop.ui.components.LoadingState
 import ru.online06.shop.ui.components.OrderSummary
+import ru.online06.shop.ui.contact.orderMessage
+import ru.online06.shop.ui.navigation.LocalAppSnackbar
+import ru.online06.shop.util.MessengerSender
+import ru.online06.shop.util.SendResult
 import ru.online06.shop.ui.theme.Online06Theme
 import ru.online06.shop.ui.theme.ProductCardShape
 import ru.online06.shop.ui.theme.extended
@@ -75,11 +84,41 @@ fun OrderSuccessScreen(
             onAction = onContinueShopping
         )
 
-        is UiState.Success -> OrderSuccessContent(
-            order = value.data,
-            onSendToManager = onSendToManager,
-            onContinueShopping = onContinueShopping
-        )
+        is UiState.Success -> {
+            AutoSendToManager(order = value.data, viewModel = viewModel)
+            OrderSuccessContent(
+                order = value.data,
+                onSendToManager = onSendToManager,
+                onContinueShopping = onContinueShopping
+            )
+        }
+    }
+}
+
+/**
+ * Сразу после оформления открывает мессенджер менеджера с готовым текстом заказа (как на сайте):
+ * в WhatsApp текст подставляется сам, в Telegram и Max он копируется в буфер обмена.
+ * Срабатывает один раз на заказ (флаг переживает поворот экрана); повторно — кнопкой ниже.
+ */
+@Composable
+private fun AutoSendToManager(order: Order, viewModel: OrderSuccessViewModel) {
+    val context = LocalContext.current
+    val snackbar = LocalAppSnackbar.current
+    var sent by rememberSaveable(order.id) { mutableStateOf(false) }
+    val message = orderMessage(order)
+
+    LaunchedEffect(order.id) {
+        if (sent) return@LaunchedEffect
+        sent = true
+        val messenger = viewModel.currentMessenger()
+        val result = MessengerSender.send(context, messenger, message)
+        val text = when (result) {
+            SendResult.OPENED -> R.string.contact_whatsapp_opened
+            SendResult.COPIED_AND_OPENED -> R.string.contact_copied_hint
+            SendResult.OPENED_IN_BROWSER -> R.string.contact_browser_opened
+            SendResult.FAILED -> R.string.contact_failed
+        }
+        snackbar.showSnackbar(context.getString(text))
     }
 }
 
@@ -114,7 +153,7 @@ private fun OrderSuccessContent(
                     color = MaterialTheme.colorScheme.onBackground
                 )
                 Text(
-                    text = stringResource(R.string.order_success_subtitle),
+                    text = stringResource(R.string.order_success_subtitle_sent),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -272,7 +311,7 @@ private fun OrderSuccessContent(
                         .fillMaxWidth()
                         .height(54.dp)
                 ) {
-                    Text(text = stringResource(R.string.order_send_to_manager), style = MaterialTheme.typography.labelLarge)
+                    Text(text = stringResource(R.string.order_send_again), style = MaterialTheme.typography.labelLarge)
                 }
                 OutlinedButton(
                     onClick = onContinueShopping,

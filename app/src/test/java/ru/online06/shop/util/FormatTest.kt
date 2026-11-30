@@ -59,6 +59,46 @@ class FormatTest {
     }
 
     @Test
+    fun `набор цифр по одной не добавляет лишнюю семёрку`() {
+        var field = ""
+        for (digit in "9626457474") {
+            field = PhoneMask.format(field + digit)
+        }
+        assertEquals("+7 (962) 645-74-74", field)
+        assertEquals("+79626457474", PhoneMask.normalize(field))
+        assertTrue(PhoneMask.isValid(field))
+    }
+
+    @Test
+    fun `первая цифра не теряется`() {
+        assertEquals("+7 (9", PhoneMask.format("9"))
+    }
+
+    @Test
+    fun `номер на семёрку после кода страны не дублируется`() {
+        var field = ""
+        for (digit in "77726499906") {
+            field = PhoneMask.format(field + digit)
+        }
+        assertEquals("+7 (772) 649-99-06", field)
+    }
+
+    @Test
+    fun `повторное форматирование не меняет результат`() {
+        val once = PhoneMask.format("+7 (962) 645-74-74")
+        assertEquals("+7 (962) 645-74-74", once)
+        assertEquals(once, PhoneMask.format(once))
+        assertEquals("+7 (962", PhoneMask.format("+7 (962"))
+    }
+
+    @Test
+    fun `номер из буфера с плюсом и без`() {
+        assertEquals("+7 (962) 645-74-74", PhoneMask.format("+79626457474"))
+        assertEquals("+7 (962) 645-74-74", PhoneMask.format("89626457474"))
+        assertEquals("+7 (962) 645-74-74", PhoneMask.format("9626457474"))
+    }
+
+    @Test
     fun `пустой ввод даёт пустую маску`() {
         assertEquals("", PhoneMask.format(""))
     }

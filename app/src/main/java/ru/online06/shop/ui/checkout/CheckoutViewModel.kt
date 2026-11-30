@@ -166,11 +166,11 @@ class CheckoutViewModel @Inject constructor(
     }
 
     /**
-     * Обновляет телефон. В состоянии хранятся только цифры,
-     * маска «+7 (928) 930-06-06» рисуется на экране.
+     * Обновляет телефон. В состоянии хранится уже отформатированный текст «+7 (928) 930-06-06»:
+     * «+» в начале однозначно показывает, что первая цифра — код страны (а не часть номера).
      */
     fun setPhone(value: String) {
-        input.value = input.value.copy(phone = PhoneMask.digits(value))
+        input.value = input.value.copy(phone = PhoneMask.format(value))
     }
 
     /** Обновляет адрес доставки. */
@@ -202,7 +202,7 @@ class CheckoutViewModel @Inject constructor(
         if (current.name.isBlank() && current.phone.isBlank() && customer.hasPhone) {
             input.value = current.copy(
                 name = customer.name,
-                phone = PhoneMask.digits(customer.phone),
+                phone = PhoneMask.format(customer.phone),
                 address = customer.address
             )
         }

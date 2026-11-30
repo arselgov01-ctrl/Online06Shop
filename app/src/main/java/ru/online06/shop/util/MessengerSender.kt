@@ -81,7 +81,13 @@ object MessengerSender {
      */
     fun sendTelegram(context: Context, text: String): SendResult {
         copyToClipboard(context, text)
-        val url = "https://t.me/" + AppConfig.MANAGER_TELEGRAM_USERNAME.removePrefix("@")
+        val username = AppConfig.MANAGER_TELEGRAM_USERNAME.removePrefix("@").trim()
+        // Нет username — открываем чат по номеру телефона менеджера.
+        val url = if (username.isNotEmpty()) {
+            "https://t.me/$username"
+        } else {
+            "https://t.me/+" + PhoneMask.forWhatsApp(AppConfig.MANAGER_MESSENGER_PHONE)
+        }
 
         return when (openFirstInstalled(context, TELEGRAM_PACKAGES, url)) {
             true -> SendResult.COPIED_AND_OPENED
@@ -94,9 +100,26 @@ object MessengerSender {
      */
     fun sendMax(context: Context, text: String): SendResult {
         copyToClipboard(context, text)
-        return if (openFirstInstalled(context, listOf(MAX_PACKAGE), AppConfig.MANAGER_MAX_URL)) {
-            SendResult.COPIED_AND_OPENED
-        } else if (openInBrowser(context, AppConfig.MANAGER_MAX_URL)) {
+        val url = AppConfig.MANAGER_MAX_URL.trim()
+        if (url.isNotEmpty()) {
+            return if (openFirstInstalled(context, listOf(MAX_PACKAGE), url)) {
+                SendResult.COPIED_AND_OPENED
+            } else if (openInBrowser(context, url)) {
+                SendResult.OPENED_IN_BROWSER
+            } else {
+                SendResult.FAILED
+            }
+        }
+        // Ссылки на чат нет: открываем приложение Max, номер менеджера показываем подсказкой.
+        val launch = context.packageManager.getLaunchIntentForPackage(MAX_PACKAGE)
+        return if (launch != null) {
+            try {
+                context.startActivity(launch)
+                SendResult.COPIED_AND_OPENED
+            } catch (_: ActivityNotFoundException) {
+                SendResult.FAILED
+            }
+        } else if (openInBrowser(context, "https://max.ru/")) {
             SendResult.OPENED_IN_BROWSER
         } else {
             SendResult.FAILED
