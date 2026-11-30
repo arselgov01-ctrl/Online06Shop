@@ -77,4 +77,50 @@ object PhoneMask {
 
     /** Номер без знаков — для ссылки wa.me. */
     fun forWhatsApp(raw: String): String = digits(raw)
+
+    // ------------------------------------------------------------------
+    // Поле ввода: пользователь видит маску, а редактирует только 10 цифр номера.
+    // ------------------------------------------------------------------
+
+    /** 10 цифр номера без кода страны — именно они лежат в поле ввода. */
+    fun nationalDigits(stored: String): String = national(stored)
+
+    /**
+     * Превращает то, что набрал пользователь в поле (только цифры номера), в сохраняемый текст
+     * «+7 (928) 930-06-06». Вставка с «+7»/«8» в начале (11 цифр) тоже понимается; одиночные
+     * «7» и «8» в начале считаются привычным кодом страны и не попадают в номер.
+     */
+    fun fromInput(typed: String): String {
+        val cleaned = typed.filter { it.isDigit() }
+        val nat = when {
+            cleaned.length >= 11 && (cleaned.startsWith("7") || cleaned.startsWith("8")) -> cleaned.drop(1)
+            cleaned == "7" || cleaned == "8" -> ""
+            else -> cleaned
+        }.take(10)
+        return if (nat.isEmpty()) "" else format("+7$nat")
+    }
+
+    /** Маска для 10 цифр номера; пустая строка, пока цифр нет (тогда виден placeholder). */
+    fun maskFor(national: String): String = if (national.isEmpty()) "" else format("+7$national")
+
+    /** Где стоит курсор в маске, если слева от него [digitsBefore] цифр номера. */
+    fun maskOffset(masked: String, digitsBefore: Int): Int {
+        if (masked.isEmpty()) return 0
+        if (digitsBefore <= 0) return (masked.indexOf('(') + 1).coerceAtLeast(0)
+        var seen = -1 // первая цифра в маске — код страны, она не считается
+        for (i in masked.indices) {
+            if (masked[i].isDigit()) {
+                seen++
+                if (seen == digitsBefore) return i + 1
+            }
+        }
+        return masked.length
+    }
+
+    /** Сколько цифр номера слева от позиции [offset] в маске. */
+    fun digitsBeforeMaskOffset(masked: String, offset: Int): Int {
+        if (masked.isEmpty()) return 0
+        val head = masked.substring(0, offset.coerceIn(0, masked.length))
+        return (head.count { it.isDigit() } - 1).coerceAtLeast(0)
+    }
 }

@@ -99,6 +99,40 @@ class FormatTest {
     }
 
     @Test
+    fun `поле с десятью цифрами собирает номер по порядку`() {
+        var stored = ""
+        for (digit in "9626457474") {
+            stored = PhoneMask.fromInput(PhoneMask.nationalDigits(stored) + digit)
+        }
+        assertEquals("+7 (962) 645-74-74", stored)
+        assertEquals("9626457474", PhoneMask.nationalDigits(stored))
+    }
+
+    @Test
+    fun `вставка цифры в середину не ломает номер`() {
+        val inserted = PhoneMask.nationalDigits("+7 (962) 645").let { it.substring(0, 3) + "7" + it.substring(3) }
+        assertEquals("9627645", inserted)
+        assertEquals("+7 (962) 764-5", PhoneMask.fromInput(inserted))
+    }
+
+    @Test
+    fun `курсор в маске соответствует цифрам`() {
+        val masked = PhoneMask.maskFor("9626457474")
+        for (count in 0..10) {
+            assertEquals(count, PhoneMask.digitsBeforeMaskOffset(masked, PhoneMask.maskOffset(masked, count)))
+        }
+        assertEquals(masked.length, PhoneMask.maskOffset(masked, 10))
+        assertEquals("", PhoneMask.maskFor(""))
+    }
+
+    @Test
+    fun `одиночные семёрка и восьмёрка в начале не попадают в номер`() {
+        assertEquals("", PhoneMask.fromInput("7"))
+        assertEquals("", PhoneMask.fromInput("8"))
+        assertEquals("+7 (962) 645-74-74", PhoneMask.fromInput("89626457474"))
+    }
+
+    @Test
     fun `пустой ввод даёт пустую маску`() {
         assertEquals("", PhoneMask.format(""))
     }

@@ -66,6 +66,7 @@ import ru.online06.shop.ui.navigation.LocalAppSnackbar
 import ru.online06.shop.ui.theme.Online06Theme
 import ru.online06.shop.ui.theme.ProductCardShape
 import ru.online06.shop.ui.theme.extended
+import ru.online06.shop.ui.components.PhoneField
 import ru.online06.shop.util.PhoneMask
 import ru.online06.shop.util.UiState
 import ru.online06.shop.util.toOrderDate
@@ -473,14 +474,11 @@ private fun CustomerEditDialog(
                     shape = ProductCardShape,
                     modifier = Modifier.fillMaxWidth()
                 )
-                OutlinedTextField(
+                PhoneField(
                     value = phone,
-                    onValueChange = { phone = PhoneMask.format(it) },
-                    label = { Text(text = stringResource(R.string.checkout_phone_label)) },
-                    singleLine = true,
+                    onValueChange = { phone = it },
+                    label = stringResource(R.string.checkout_phone_label),
                     isError = !phoneError,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
-                    shape = ProductCardShape,
                     modifier = Modifier.fillMaxWidth()
                 )
                 OutlinedTextField(

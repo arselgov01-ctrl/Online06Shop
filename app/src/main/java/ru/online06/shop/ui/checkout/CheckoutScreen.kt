@@ -45,6 +45,7 @@ import ru.online06.shop.domain.model.PaymentType
 import ru.online06.shop.ui.components.ErrorState
 import ru.online06.shop.ui.components.LoadingState
 import ru.online06.shop.ui.components.OrderSummary
+import ru.online06.shop.ui.components.PhoneField
 import ru.online06.shop.ui.navigation.LocalAppSnackbar
 import ru.online06.shop.ui.theme.Online06Theme
 import ru.online06.shop.ui.theme.ProductCardShape
@@ -165,7 +166,7 @@ private fun CheckoutContent(
                     singleLine = true
                 )
 
-                FieldWithError(
+                PhoneField(
                     value = data.maskedPhone,
                     onValueChange = onPhoneChanged,
                     label = stringResource(R.string.checkout_phone_label),
@@ -174,10 +175,9 @@ private fun CheckoutContent(
                     } else {
                         null
                     },
-                    keyboardType = KeyboardType.Phone,
-                    singleLine = true,
-                    // Маска ведёт пользователя: подставляем скобки и дефисы сама.
-                    placeholder = stringResource(R.string.checkout_phone_placeholder)
+                    // Скобки и дефисы подставляются сами, вводить нужно только цифры.
+                    placeholder = stringResource(R.string.checkout_phone_placeholder),
+                    modifier = Modifier.fillMaxWidth()
                 )
 
                 if (data.needsAddress) {
