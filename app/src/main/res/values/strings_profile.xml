@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Профиль в новом виде (аватар, меню, настройки по шестерёнке). -->
+<resources>
+    <string name="profile_guest">Гость</string>
+    <string name="profile_welcome">Добро пожаловать в наш магазин!</string>
+    <string name="profile_menu_orders">Мои заказы</string>
+    <string name="profile_menu_favorites">Избранное</string>
+    <string name="profile_menu_addresses">Адреса доставки</string>
+    <string name="profile_menu_payment">Способы оплаты</string>
+    <string name="profile_menu_support">Поддержка</string>
+    <string name="profile_orders_count">Заказов: %d</string>
+    <string name="profile_payment_text">Оплата наличными при получении заказа. Онлайн-оплату добавим позже.</string>
+    <string name="profile_ok">Понятно</string>
+    <string name="settings_title">Настройки</string>
+</resources>

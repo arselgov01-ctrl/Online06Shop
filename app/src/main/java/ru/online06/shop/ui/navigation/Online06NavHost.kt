@@ -18,7 +18,9 @@ import ru.online06.shop.ui.favorites.FavoritesScreen
 import ru.online06.shop.ui.home.HomeScreen
 import ru.online06.shop.ui.product.ProductScreen
 import ru.online06.shop.ui.profile.AboutScreen
+import ru.online06.shop.ui.profile.OrdersScreen
 import ru.online06.shop.ui.profile.ProfileScreen
+import ru.online06.shop.ui.profile.SettingsScreen
 import ru.online06.shop.ui.search.SearchScreen
 
 /**
@@ -149,9 +151,22 @@ fun Online06NavHost(
         composable(Routes.PROFILE) {
             ProfileScreen(
                 onOpenFavorites = { navController.navigate(Routes.FAVORITES) },
+                onOpenOrders = { navController.navigate(Routes.ORDERS) },
+                onOpenSettings = { navController.navigate(Routes.SETTINGS) },
                 onOpenContact = { navController.navigate(Routes.contact()) },
                 onOpenAbout = { navController.navigate(Routes.ABOUT) }
             )
+        }
+
+        composable(Routes.SETTINGS) {
+            SettingsScreen(
+                onBack = { navController.popBackStack() },
+                onOpenContact = { navController.navigate(Routes.contact()) }
+            )
+        }
+
+        composable(Routes.ORDERS) {
+            OrdersScreen(onBack = { navController.popBackStack() })
         }
 
         composable(Routes.ABOUT) {

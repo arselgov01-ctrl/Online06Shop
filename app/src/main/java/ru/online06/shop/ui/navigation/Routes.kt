@@ -54,6 +54,12 @@ object Routes {
     /** О приложении. */
     const val ABOUT = "about"
 
+    /** Настройки (шестерёнка в профиле): тема, мессенджер, мои данные, контакты. */
+    const val SETTINGS = "settings"
+
+    /** История заказов клиента. */
+    const val ORDERS = "orders"
+
     // --- Имена аргументов (используются в NavHost и SavedStateHandle) -----
     const val ARG_SLUG = "slug"
     const val ARG_PRODUCT_ID = "productId"

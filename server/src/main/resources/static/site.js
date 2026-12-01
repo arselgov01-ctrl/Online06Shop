@@ -358,6 +358,13 @@
   }
 
   // ---------- профиль: данные клиента и тема ----------
+  // Имя в шапке профиля: берём из «Моих данных» этого браузера, иначе остаётся логин или «Гость».
+  var profName = document.getElementById('prof-name');
+  if (profName) {
+    var saved = read(CUSTOMER_KEY, { name: '' });
+    if (saved && (saved.name || '').trim()) profName.textContent = saved.name.trim();
+  }
+
   var form = document.getElementById('customer-form');
   if (form) {
     var cust = read(CUSTOMER_KEY, { name: '', phone: '', address: '' });

@@ -673,9 +673,89 @@ fun HTML.cartPage(viewer: Viewer? = null) =
         }
     }
 
+// Иконки меню профиля (контурные, цвет берут от текста).
+private fun menuSvg(inner: String) =
+    """<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">$inner</svg>"""
+
+private val MI_GEAR = menuSvg("""<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>""")
+private val MI_PENCIL = menuSvg("""<path d="M17 3a2.8 2.8 0 0 1 4 4L7.5 20.5 2 22l1.5-5.5z"/>""")
+private val MI_HEART = menuSvg("""<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.2l7.8-7.7 1-1.1a5.5 5.5 0 0 0 0-7.8z"/>""")
+private val MI_PIN = menuSvg("""<path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>""")
+private val MI_CARD = menuSvg("""<rect x="1.5" y="4.5" width="21" height="15" rx="2.5"/><path d="M1.5 10h21"/>""")
+private val MI_SUPPORT = menuSvg("""<path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>""")
+private val MI_INFO = menuSvg("""<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>""")
+private val MI_PACKAGE = menuSvg("""<path d="M16.5 9.4 7.5 4.2"/><path d="M21 16V8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4a2 2 0 0 0 1-1.7z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/>""")
+private const val MI_PERSON = """<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4.2"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z"/></svg>"""
+
+private fun FlowContent.menuRow(href: String, icon: String, title: String, sub: String? = null) {
+    a(href = href, classes = "menu-row") {
+        span("mi") { unsafe { raw(icon) } }
+        div("grow") {
+            b { +title }
+            if (sub != null) small { +sub }
+        }
+        span("chev") { +"›" }
+    }
+}
+
+/**
+ * Профиль как в приложении: шестерёнка настроек, аватар с именем и два блока строк меню.
+ * Всё второстепенное (тема, мои данные, контакты, очистка) живёт на странице /settings.
+ */
 fun HTML.profilePage(viewer: Viewer?) =
-    siteLayout(pageTitle = "Профиль", description = "Профиль и контакты ${Shop.NAME}", active = "profile", viewer = viewer) {
-        h1("page-title") { +"Профиль" }
+    siteLayout(pageTitle = "Профиль", description = "Профиль ${Shop.NAME}", active = "profile", viewer = viewer, pageClass = "profile") {
+        div("prof-top") {
+            a(href = "/settings", classes = "prof-gear") {
+                attributes["aria-label"] = "Настройки"
+                unsafe { raw(MI_GEAR) }
+            }
+        }
+        div("prof-head") {
+            div("avatar") {
+                unsafe { raw(MI_PERSON) }
+                a(href = "/settings#data", classes = "avatar-edit") {
+                    attributes["aria-label"] = "Изменить мои данные"
+                    unsafe { raw(MI_PENCIL) }
+                }
+            }
+            h1("prof-name") {
+                id = "prof-name"
+                attributes["data-fallback"] = viewer?.login ?: "Гость"
+                +(viewer?.login ?: "Гость")
+            }
+            p("prof-sub") { +"Добро пожаловать в наш магазин!" }
+        }
+
+        div("menu") {
+            menuRow("/favorites", MI_HEART, "Избранное", "Отмеченные сердечком")
+            menuRow("/settings#data", MI_PIN, "Адреса доставки", "Имя, телефон и адрес для заказа")
+            if (viewer != null && viewer.isAdmin) menuRow("/admin/products", MI_PACKAGE, "Управление товарами", "Режим администратора")
+        }
+        div("menu") {
+            menuRow("/info#payment", MI_CARD, "Способы оплаты")
+            menuRow("/contacts", MI_SUPPORT, "Поддержка")
+            menuRow("/info", MI_INFO, "О магазине")
+        }
+
+        if (viewer == null) {
+            div("contact-btns prof-auth") {
+                a(href = "/login", classes = "btn green") { +"Войти" }
+                a(href = "/register", classes = "btn light") { +"Регистрация" }
+            }
+        } else {
+            form(action = "/logout", method = FormMethod.post, classes = "prof-logout") {
+                button(type = ButtonType.submit, classes = "btn light wide") { +"Выйти из аккаунта" }
+            }
+        }
+    }
+
+/** Настройки (шестерёнка в профиле): аккаунт, мои данные, тема, данные браузера, контакты. */
+fun HTML.settingsPage(viewer: Viewer?) =
+    siteLayout(pageTitle = "Настройки", description = "Настройки ${Shop.NAME}", active = "profile", viewer = viewer) {
+        div("page-head") {
+            a(href = "/profile", classes = "back") { attributes["aria-label"] = "Назад"; +"‹" }
+            h1("page-title") { +"Настройки" }
+        }
 
         div("box") {
             h3 { +"Аккаунт" }
@@ -703,16 +783,8 @@ fun HTML.profilePage(viewer: Viewer?) =
             }
         }
 
-        a(href = "/favorites", classes = "box row-btn") {
-            span("heart-ic") { +"♥" }
-            div("grow") {
-                b { +"Избранное" }
-                small { +"Товары, которые вы отметили сердечком" }
-            }
-            span { +"›" }
-        }
-
         div("box") {
+            id = "data"
             h3 { +"Мои данные" }
             p("hint") { +"Имя, телефон и адрес хранятся только в этом браузере и подставляются при оформлении заказа." }
             form {
@@ -748,6 +820,33 @@ fun HTML.profilePage(viewer: Viewer?) =
             Shop.contacts.address?.let { p("hint") { +"Склад-магазин: $it" } }
             Shop.contacts.hours?.let { p("hint") { +"Часы работы: $it" } }
             if (Shop.contacts.hasAnyContact) contactButtons() else p("hint") { +"Контакты магазина будут добавлены." }
+        }
+    }
+
+/** Оплата, доставка и сведения о магазине. */
+fun HTML.infoPage(viewer: Viewer?) =
+    siteLayout(pageTitle = "О магазине", description = "Оплата, доставка и сведения о ${Shop.NAME}", active = "profile", viewer = viewer) {
+        div("page-head") {
+            a(href = "/profile", classes = "back") { attributes["aria-label"] = "Назад"; +"‹" }
+            h1("page-title") { +"О магазине" }
+        }
+        div("box") {
+            h3 { +Shop.NAME }
+            p("hint") { +Shop.TAGLINE }
+            p("hint") { +Shop.REGION }
+        }
+        div("box") {
+            id = "payment"
+            h3 { +"Способы оплаты" }
+            p("hint") { +"Наличными при получении заказа. Онлайн-оплату добавим позже." }
+        }
+        div("box") {
+            h3 { +"Доставка" }
+            p("hint") { +"${Shop.DELIVERY_CITIES}: ${formatRubles(Shop.DELIVERY_PRICE)}, при заказе от ${formatRubles(Shop.FREE_DELIVERY_FROM)} бесплатно." }
+            p("hint") { +"Минимальная сумма заказа ${formatRubles(Shop.MIN_ORDER)}." }
+            p("hint") { +"Самовывоз со склада в Магасе." }
+            Shop.contacts.address?.let { p("hint") { +"Склад-магазин: $it" } }
+            Shop.contacts.hours?.let { p("hint") { +"Часы работы: $it" } }
         }
     }
 

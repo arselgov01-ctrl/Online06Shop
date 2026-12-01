@@ -60,6 +60,14 @@ fun Route.siteRoutes(store: CatalogStore, users: UserStore) {
         call.respondHtml(HttpStatusCode.OK) { profilePage(call.viewer(users)) }
     }
 
+    get("/settings") {
+        call.respondHtml(HttpStatusCode.OK) { settingsPage(call.viewer(users)) }
+    }
+
+    get("/info") {
+        call.respondHtml(HttpStatusCode.OK) { infoPage(call.viewer(users)) }
+    }
+
     get("/contacts") {
         call.respondHtml(HttpStatusCode.OK) { contactsPage(call.viewer(users)) }
     }
