@@ -112,7 +112,11 @@ class RemoteCategoryRepository @Inject constructor(
             } else {
                 withContext(ioDispatcher) {
                     val response = api.getCatalog()
-                    cache = response.categories.map { it.toDomain() }.sortedBy { it.sortOrder }
+                    // Сервер не присылает счётчики: считаем товары в наличии по категориям сами.
+                    val counts = response.products.filter { it.stock > 0 }.groupingBy { it.category }.eachCount()
+                    cache = response.categories
+                        .map { it.toDomain().copy(productCount = counts[it.slug] ?: 0) }
+                        .sortedBy { it.sortOrder }
                     cache
                 }
             }

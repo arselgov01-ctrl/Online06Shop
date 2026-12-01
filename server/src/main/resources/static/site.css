@@ -148,6 +148,18 @@ img { max-width: 100%; }
 .cat-title { font-weight: 700; font-size: 16px; }
 .cat-desc { color: var(--muted); font-size: 13px; margin-top: 2px; }
 .cat-count { color: var(--green); font-size: 13px; font-weight: 600; margin-top: 6px; }
+/* На телефоне категории — узкие строки в один столбец (как в приложении): помещается больше. */
+@media (max-width: 699px) {
+  .cats { grid-template-columns: 1fr; gap: 8px; }
+  .cat { flex-direction: row; align-items: center; gap: 12px; padding: 8px 12px 8px 8px; border-radius: 14px; }
+  .cat .ph { position: relative; flex: none; width: 44px; height: 44px; border-radius: 12px; }
+  .cat .ph-icon { font-size: 18px; background: rgba(255, 255, 255, .22); }
+  .cat-body { padding: 0; flex: 1; min-width: 0; }
+  .cat-title { font-size: 15px; }
+  .cat-desc { margin-top: 0; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cat-count { margin-top: 0; font-size: 12px; }
+  .cat::after { content: "›"; color: var(--muted); font-size: 22px; line-height: 1; flex: none; }
+}
 
 /* ---------- Фильтры ---------- */
 .filters { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 14px 0; padding: 12px;
