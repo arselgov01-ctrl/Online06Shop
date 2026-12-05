@@ -36,6 +36,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ru.online06.shop.AppConfig
 import ru.online06.shop.R
+import ru.online06.shop.ui.components.LegalLinks
 import ru.online06.shop.domain.model.Customer
 import ru.online06.shop.domain.model.PreferredMessenger
 import ru.online06.shop.domain.model.ThemeMode
@@ -223,6 +224,13 @@ private fun SettingsContent(
                     Spacer(modifier = Modifier.size(8.dp))
                     Text(text = stringResource(R.string.write_to_manager))
                 }
+            }
+        }
+
+        // --- Документы ---------------------------------------------------------
+        item(key = "legal") {
+            Section(title = stringResource(R.string.legal_title)) {
+                LegalLinks()
             }
         }
 

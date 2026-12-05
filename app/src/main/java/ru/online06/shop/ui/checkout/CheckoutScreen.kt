@@ -29,6 +29,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -42,6 +45,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ru.online06.shop.R
 import ru.online06.shop.domain.model.DeliveryType
 import ru.online06.shop.domain.model.PaymentType
+import ru.online06.shop.ui.components.ConsentCheckbox
 import ru.online06.shop.ui.components.ErrorState
 import ru.online06.shop.ui.components.LoadingState
 import ru.online06.shop.ui.components.OrderSummary
@@ -122,6 +126,8 @@ private fun CheckoutContent(
     onDeliveryTypeChanged: (DeliveryType) -> Unit,
     onConfirm: () -> Unit
 ) {
+    // Без согласия на обработку персональных данных заказ оформить нельзя.
+    var agreed by rememberSaveable { mutableStateOf(false) }
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(bottom = 24.dp),
@@ -318,11 +324,20 @@ private fun CheckoutContent(
             }
         }
 
+        // --- Согласие на обработку данных -------------------------------------
+        item(key = "consent") {
+            ConsentCheckbox(
+                checked = agreed,
+                onCheckedChange = { agreed = it },
+                modifier = Modifier.padding(horizontal = 8.dp)
+            )
+        }
+
         // --- Кнопка подтверждения -------------------------------------------
         item(key = "confirm") {
             Button(
                 onClick = onConfirm,
-                enabled = !isSubmitting && !data.hasBlockingErrors,
+                enabled = agreed && !isSubmitting && !data.hasBlockingErrors,
                 shape = RoundedCornerShape(14.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.primary,
