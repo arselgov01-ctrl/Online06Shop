@@ -30,7 +30,7 @@ object AppConfig {
     const val MANAGER_WHATSAPP_PHONE = "+7 (962) 645-74-74"
 
     /** Username менеджера в Telegram без «@». */
-    const val MANAGER_TELEGRAM_USERNAME = ""
+    const val MANAGER_TELEGRAM_USERNAME = "Online06magas"
 
     /**
      * Номер менеджера для Telegram и Max (+7 (962) 645-74-74). Если username Telegram или ссылка Max
@@ -39,7 +39,7 @@ object AppConfig {
     const val MANAGER_MESSENGER_PHONE = "+7 (962) 645-74-74"
 
     /** Ссылка на чат в Max (мессенджер VK). */
-    const val MANAGER_MAX_URL = ""
+    const val MANAGER_MAX_URL = "https://max.ru/u/f9LHodD0cOJzmcf4t1s2piR4LRqD-ztL_GWSjlGWLKsa3zh3I7HbnJk3bYY"
 
     /** Общий телефон магазина (профиль → «Контакты»). */
     const val SHOP_PHONE = "+7 (962) 645-74-74"
