@@ -103,6 +103,11 @@ internal fun HTML.siteLayout(
                     p { +"Самовывоз со склада в Магасе" }
                 }
             }
+            div("legal-links wrap") {
+                a(href = "/privacy") { +"Политика конфиденциальности" }
+                a(href = "/consent") { +"Согласие на обработку данных" }
+                a(href = "/terms") { +"Оферта и условия продажи" }
+            }
             div("copy") { +"© ${Shop.NAME}, ${Shop.REGION}" }
         }
         bottomBar(active)
@@ -654,6 +659,15 @@ fun HTML.registerPage(viewer: Viewer?, login: String, errors: List<String>) =
                         required = true
                     }
                 }
+                label("check") {
+                    input(type = InputType.checkBox, name = "consent") { value = "1"; required = true }
+                    span {
+                        +"Я даю "
+                        a(href = "/consent", target = "_blank") { +"согласие на обработку персональных данных" }
+                        +" и ознакомлен(а) с "
+                        a(href = "/privacy", target = "_blank") { +"политикой конфиденциальности" }
+                    }
+                }
                 button(type = ButtonType.submit, classes = "btn green wide") { +"Создать аккаунт" }
             }
             p("auth-alt") {
@@ -860,6 +874,12 @@ fun HTML.infoPage(viewer: Viewer?) =
             Shop.contacts.address?.let { p("hint") { +"Склад-магазин: $it" } }
             Shop.contacts.hours?.let { p("hint") { +"Часы работы: $it" } }
         }
+        div("box legal-nav") {
+            h3 { +"Документы" }
+            a(href = "/terms") { +"Оферта и условия продажи" }
+            a(href = "/privacy") { +"Политика конфиденциальности" }
+            a(href = "/consent") { +"Согласие на обработку данных" }
+        }
     }
 
 /** Избранное хранится в браузере (localStorage); страница рисуется скриптом по данным /api/catalog. */
@@ -871,5 +891,30 @@ fun HTML.favoritesPage(viewer: Viewer? = null) =
                 id = "fav-root"
                 div("hint") { +"Загружаем избранное…" }
             }
+        }
+    }
+
+
+/** Страница юридического документа: политика, согласие, оферта. */
+fun HTML.legalPage(doc: LegalDoc, viewer: Viewer?) =
+    siteLayout(pageTitle = doc.title, description = doc.title + " — " + Shop.NAME, active = "profile", viewer = viewer) {
+        div("page-head") {
+            a(href = "/info", classes = "back") { attributes["aria-label"] = "Назад"; +"‹" }
+            h1("page-title") { +doc.title }
+        }
+        if (!Legal.seller.isComplete) {
+            div("warn") { +"Черновик: сведения о продавце появятся после регистрации ИП. Магазин работает в тестовом режиме." }
+        }
+        div("box legal") {
+            p("hint") { +"Редакция от ${doc.updated}" }
+            doc.sections.forEach { sec ->
+                h3 { +sec.title }
+                sec.paragraphs.forEach { p { +it } }
+            }
+        }
+        div("box legal-nav") {
+            a(href = "/privacy") { +"Политика конфиденциальности" }
+            a(href = "/consent") { +"Согласие на обработку данных" }
+            a(href = "/terms") { +"Оферта и условия продажи" }
         }
     }

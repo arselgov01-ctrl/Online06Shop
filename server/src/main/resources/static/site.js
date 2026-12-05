@@ -201,6 +201,7 @@
     var mode = 'courier';
     var customer = read(CUSTOMER_KEY, { name: '', phone: '', address: '' });
     var comment = '';
+    var agreed = false;
 
     // Подтягиваем свежие цены и остатки с сервера, убираем исчезнувшие товары.
     fetch('/api/catalog', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (data) {
@@ -265,6 +266,8 @@
       return bad;
     }
 
+    var agreeBad = false;
+
     function draw() {
       var c = Cart.items(), ids = Object.keys(c);
       if (ids.length === 0) {
@@ -304,17 +307,20 @@
         '<div class="box"><div class="sum-row"><span>Товары (' + Cart.count() + ')</span><span>' + rub(t.goods) + '</span></div>' +
         '<div class="sum-row"><span>Доставка</span><span>' + (t.fee ? rub(t.fee) : (mode === 'pickup' ? '—' : 'бесплатно')) + '</span></div>' +
         '<div class="sum-row total"><span>Итого</span><span>' + rub(t.sum) + '</span></div>' + hint + minWarn +
+        '<label class="check' + (agreeBad ? ' bad' : '') + '" data-agree><input type="checkbox" name="agree"' + (agreed ? ' checked' : '') + '><span>Я даю <a href="/consent" target="_blank">согласие на обработку персональных данных</a>, ознакомлен(а) с <a href="/privacy" target="_blank">политикой конфиденциальности</a> и <a href="/terms" target="_blank">условиями продажи</a></span></label>' +
         sendButtons() +
         '<div class="hint">Заказ уходит менеджеру в мессенджер, он свяжется с вами для подтверждения.</div></div></div></div>';
     }
 
     root.addEventListener('input', function (e) {
       var n = e.target.name;
+      if (n === 'agree') { agreed = e.target.checked; agreeBad = false; var lab = e.target.closest('.check'); if (lab) lab.classList.remove('bad'); return; }
       if (n === 'comment') comment = e.target.value;
       else if (n === 'name' || n === 'phone' || n === 'address') customer[n] = e.target.value;
     });
     root.addEventListener('change', function (e) {
       if (e.target.name === 'mode') { mode = e.target.value; draw(); }
+      if (e.target.name === 'agree') { agreed = e.target.checked; agreeBad = false; var l = e.target.closest('.check'); if (l) l.classList.remove('bad'); }
     });
     root.addEventListener('click', function (e) {
       var t = e.target;
@@ -343,6 +349,11 @@
         f.querySelector('.e').textContent = bad[key] || '';
       });
       if (Object.keys(bad).length) { toast('Проверьте выделенные поля'); return; }
+      if (!agreed) {
+        agreeBad = true; draw();
+        toast('Поставьте галочку согласия на обработку данных');
+        return;
+      }
       write(CUSTOMER_KEY, customer);
       var text = orderText(tot);
       if (kind === 'wa') {

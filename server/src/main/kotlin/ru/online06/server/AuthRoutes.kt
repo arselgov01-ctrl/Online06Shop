@@ -135,6 +135,7 @@ fun Route.authRoutes(users: UserStore) {
         }
 
         val errors = Credentials.validateRegistration(rawLogin, password, repeat).toMutableList()
+        if (params["consent"] != "1") errors.add("Нужно согласиться на обработку персональных данных.")
         if (errors.isEmpty() && !users.createUser(login, Passwords.hash(password))) {
             errors.add("Этот логин уже занят.")
         }

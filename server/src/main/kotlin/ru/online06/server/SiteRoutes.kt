@@ -68,6 +68,13 @@ fun Route.siteRoutes(store: CatalogStore, users: UserStore) {
         call.respondHtml(HttpStatusCode.OK) { infoPage(call.viewer(users)) }
     }
 
+    for (path in listOf("/privacy", "/consent", "/terms")) {
+        get(path) {
+            val doc = Legal.byPath(path)!!
+            call.respondHtml(HttpStatusCode.OK) { legalPage(doc, call.viewer(users)) }
+        }
+    }
+
     get("/contacts") {
         call.respondHtml(HttpStatusCode.OK) { contactsPage(call.viewer(users)) }
     }
