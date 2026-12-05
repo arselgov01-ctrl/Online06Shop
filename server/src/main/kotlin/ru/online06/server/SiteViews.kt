@@ -246,8 +246,20 @@ private fun FlowContent.contactButtons(whatsappText: String? = null) {
             val href = if (whatsappText != null) "https://wa.me/$n?text=${enc(whatsappText)}" else "https://wa.me/$n"
             a(href = href, classes = "btn wa") { +"WhatsApp" }
         }
-        c.telegramUser?.let { a(href = "https://t.me/$it", classes = "btn tg") { +"Telegram" } }
-        c.maxUrl?.let { a(href = it, classes = "btn max") { +"Max" } }
+        // В Telegram и Max текст нельзя передать ссылкой: site.js копирует его в буфер при нажатии.
+        c.telegramUser?.let {
+            val href = if (whatsappText != null) "https://t.me/$it?text=${enc(whatsappText)}" else "https://t.me/$it"
+            a(href = href, classes = "btn tg") {
+                if (whatsappText != null) attributes["data-copy"] = whatsappText
+                +"Telegram"
+            }
+        }
+        c.maxUrl?.let {
+            a(href = it, classes = "btn max") {
+                if (whatsappText != null) attributes["data-copy"] = whatsappText
+                +"Max"
+            }
+        }
         c.phoneLink?.let { a(href = it, classes = "btn light") { +"Позвонить" } }
     }
 }

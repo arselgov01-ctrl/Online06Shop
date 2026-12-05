@@ -439,3 +439,23 @@
     toast('Данные очищены');
   });
 })();
+
+// Кнопки Telegram и Max на странице товара: текст «интересует товар…» копируется в буфер, его остаётся вставить в чат.
+document.addEventListener('click', function (e) {
+  var a = e.target.closest && e.target.closest('a[data-copy]');
+  if (!a) return;
+  var text = a.getAttribute('data-copy');
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text);
+    } else {
+      var t = document.createElement('textarea');
+      t.value = text; t.style.position = 'fixed'; t.style.opacity = '0';
+      document.body.appendChild(t); t.select(); document.execCommand('copy'); document.body.removeChild(t);
+    }
+    var n = document.createElement('div');
+    n.className = 'toast show'; n.textContent = 'Текст скопирован — вставьте его в чат';
+    document.body.appendChild(n);
+    setTimeout(function () { n.remove(); }, 2500);
+  } catch (err) { /* без копирования чат всё равно откроется */ }
+});
